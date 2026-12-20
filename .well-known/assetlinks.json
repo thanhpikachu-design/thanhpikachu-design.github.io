@@ -1,0 +1,18 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thanhdesign.streaknest",
+      "sha256_cert_fingerprints": [
+        "D3:56:43:EA:27:09:53:98:33:21:A3:62:A3:24:78:E3:D4:BA:3A:8C:85:D2:B4:79:1E:F6:F4:2F:5F:D9:38:70",
+        "5E:25:72:60:6A:72:DC:5A:7E:7A:03:DA:17:F1:35:FD:53:8B:25:A9:3C:D6:D5:12:9E:87:71:CD:9A:95:2C:C1",
+        "C3:51:D8:83:DE:4E:D5:74:72:80:E7:40:DE:8A:E5:CA:F2:1E:A7:F8:0E:47:FE:70:B0:5A:F9:F3:41:FD:37:C2",
+        "71:61:5D:37:BA:D4:E1:81:F8:DE:E2:7F:67:D8:C4:5D:F1:E2:EA:32:36:4A:C0:9F:88:15:BD:26:A1:0D:04:46"
+      ]
+    }
+  }
+]
