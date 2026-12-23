@@ -41,7 +41,7 @@
       "pkg": "com.thanhdesign.sandbusbeach", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/sand-bus-beach-privacy/",
       "web": "https://thanhpikachu-design.github.io/sand-bus-beach-privacy/play/",
-      "levels": 900, "accent": "#12a5b8"
+      "levels": 1200, "accent": "#12a5b8"
     },
     {
       "slug": "yarn-sort-scarf", "dir": "gh:thanhpikachu-design/YarnSortScarf", "store": "playstore",
