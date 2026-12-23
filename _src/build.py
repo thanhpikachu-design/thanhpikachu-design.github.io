@@ -574,7 +574,7 @@ def game_page(lang, g, games, css):
     r = root(lang)
     name, sub = names(g, lang)
     txt = g["t"][lang]
-    chips = chips_of(g, t, lang, free=True)
+    chips = chips_of(g, t, lang)
     shots = ""
     if g["shots"]:
         lis = "".join(
