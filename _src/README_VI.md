@@ -60,8 +60,13 @@ Muốn hiện thì đổi `tier` thành `more`.
 
 ## Google AdSense
 
-- Đã có sẵn: `ads.txt` ở gốc và thẻ `<meta name="google-adsense-account">` trên mọi trang. Hai thứ này đủ để
-  AdSense xác nhận chủ trang.
+- **Đã nộp ngày 24/12/2026, 01:22 (giờ Việt Nam).** Tài khoản AdSense vốn chỉ có AdMob đã được nâng cấp qua
+  `adsense.google.com/start`, trang `thanhpikachu-design.github.io` nằm trong mục *Trang web*, Google đã xác minh
+  chủ trang bằng thẻ meta, trạng thái "Sắp sẵn sàng" (đang chờ xét). Google báo kết quả qua email, thường vài ngày,
+  có khi 2 tới 4 tuần. Xem lại ở AdSense, mục *Trang web*.
+- Cột "Trạng thái tệp ads.txt" lúc nộp ghi "Không tìm thấy" vì Google chưa đọc tệp. Tệp đã có đúng dòng, chỉ cần chờ.
+- Đã có sẵn: `ads.txt` ở gốc và thẻ `<meta name="google-adsense-account">` trên mọi trang.
+- Trong lúc chờ xét: đừng gỡ thẻ meta, đừng để trang lỗi, cứ cập nhật game như thường.
 - Chưa gắn mã quảng cáo. Khi AdSense duyệt trang, tạo tệp rỗng `_src/ADSENSE_LIVE` rồi chạy lại `publish.ps1`:
   mọi trang sẽ nạp mã `adsbygoogle.js` (quảng cáo tự động), và câu "trang chưa có quảng cáo" trong chính sách
   quyền riêng tư tự bỏ đi. Nhớ bật thông báo đồng ý cho châu Âu trong AdSense trước.
