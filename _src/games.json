@@ -1,0 +1,107 @@
+{
+  "_help": [
+    "One entry per game, in the order shown on the page.",
+    "tier: featured = big card + its own page, more = small tile at the bottom, hidden = not on the site.",
+    "stage: dev = not on Google Play yet, closed = closed testing is live (the Play link is shown, outsiders see 404 until public), public = live for everyone. A Play link that answers 200 is shown as public whatever stage says.",
+    "dir: folder in the Android App workspace, or gh:owner/repo for a game whose code is on another machine.",
+    "site / web: shown only when the address answers 200 at the last --check.",
+    "noVi: true hides the game on the Vietnamese pages (Vietnam data-law red group)."
+  ],
+  "games": [
+    {
+      "slug": "bus-depot-jam", "dir": "BusDepotJam", "store": "playstore",
+      "pkg": "com.thanhdesign.busdepotjam", "tier": "featured", "stage": "closed",
+      "site": "https://thanhpikachu-design.github.io/bus-depot-jam-privacy/",
+      "web": "https://thanhpikachu-design.github.io/bus-depot-jam-privacy/play/",
+      "levels": 1600, "accent": "#2f7df6"
+    },
+    {
+      "slug": "ant-puzzle-cubes", "dir": "ColonyJoy", "store": "playstore",
+      "pkg": "com.thanhdesign.colonyjoy", "tier": "featured", "stage": "closed",
+      "site": "https://thanhpikachu-design.github.io/ant-puzzle-cubes-privacy/",
+      "web": "https://thanhpikachu-design.github.io/ant-puzzle-cubes-privacy/play/",
+      "levels": 4800, "accent": "#f08a1c"
+    },
+    {
+      "slug": "untie-rope-dock", "dir": "UntieRopeDock", "store": "playstore",
+      "pkg": "com.thanhdesign.untieropedock", "tier": "featured", "stage": "closed",
+      "site": "https://thanhpikachu-design.github.io/untie-rope-dock-privacy/",
+      "web": "https://thanhpikachu-design.github.io/untie-rope-dock-privacy/play/",
+      "levels": 1600, "accent": "#1594c9"
+    },
+    {
+      "slug": "rope-cut-garden", "dir": "RopeCutGarden", "store": "playstore",
+      "pkg": "com.thanhdesign.ropecutgarden", "tier": "featured", "stage": "closed",
+      "site": "https://thanhpikachu-design.github.io/rope-cut-garden-privacy/",
+      "web": "https://thanhpikachu-design.github.io/rope-cut-garden-privacy/play/",
+      "levels": 180, "accent": "#4fae2a"
+    },
+    {
+      "slug": "sand-bus-beach", "dir": "SandBusBeach", "store": "playstore",
+      "pkg": "com.thanhdesign.sandbusbeach", "tier": "featured", "stage": "closed",
+      "site": "https://thanhpikachu-design.github.io/sand-bus-beach-privacy/",
+      "web": "https://thanhpikachu-design.github.io/sand-bus-beach-privacy/play/",
+      "levels": 900, "accent": "#12a5b8"
+    },
+    {
+      "slug": "yarn-sort-scarf", "dir": "gh:thanhpikachu-design/YarnSortScarf", "store": "playstore",
+      "pkg": "com.thanhdesign.yarnsortscarf", "tier": "featured", "stage": "closed",
+      "site": "https://thanhpikachu-design.github.io/yarn-sort-scarf-privacy/",
+      "web": "https://thanhpikachu-design.github.io/yarn-sort-scarf-privacy/play/",
+      "levels": 900, "accent": "#7a48d8"
+    },
+    {
+      "slug": "arrow-cove", "dir": "ArrowPuzzle", "store": "playstore",
+      "pkg": "com.thanhdesign.arrowpuzzle", "tier": "featured", "stage": "closed",
+      "site": "https://thanhpikachu-design.github.io/arrow-puzzle-privacy/",
+      "web": "https://thanhpikachu-design.github.io/arrow-puzzle-privacy/play/",
+      "levels": 14406, "accent": "#14a37f"
+    },
+    {
+      "slug": "room-sort-cat", "dir": "RoomSortCat", "store": "playstore",
+      "pkg": "com.thanhdesign.roomsortcat", "tier": "featured", "stage": "dev",
+      "site": "https://thanhpikachu-design.github.io/room-sort-cat-privacy/",
+      "web": "https://thanhpikachu-design.github.io/room-sort-cat-privacy/play/",
+      "levels": 2400, "accent": "#e2603a"
+    },
+    {
+      "slug": "solve-my-cube", "dir": "SolveMyCube", "store": "playstore",
+      "pkg": "com.thanhdesign.solvemycube", "tier": "featured", "stage": "closed",
+      "site": "https://thanhpikachu-design.github.io/solve-my-cube-privacy/",
+      "web": "https://thanhpikachu-design.github.io/solve-my-cube/",
+      "levels": 0, "accent": "#e0a100"
+    },
+    {
+      "slug": "flapwing-rally", "dir": "FlapwingRally", "store": "playstore",
+      "pkg": "com.thanhdesign.flapwingrally", "tier": "more", "stage": "closed",
+      "site": "", "web": "https://flapwing-rally.thanh-pikachu.workers.dev/"
+    },
+    {
+      "slug": "caro-nha-minh", "dir": "CaroNhaMinh", "store": "android/playstore",
+      "pkg": "com.thanhdesign.caronhaminh", "tier": "more", "stage": "closed",
+      "site": "", "web": "https://xo-family.thanh-pikachu.workers.dev/", "noVi": true
+    },
+    {
+      "slug": "emberveil-riftward", "dir": "EmberveilRiftward", "store": "playstore",
+      "pkg": "com.thanhdesign.emberveilriftward", "tier": "more", "stage": "public",
+      "site": "https://thanhpikachu-design.github.io/emberveil-riftward-privacy/", "web": ""
+    },
+    {
+      "slug": "zo-pop", "dir": "ZoPop", "store": "playstore",
+      "pkg": "com.thanhdesign.zopop", "tier": "hidden", "stage": "closed",
+      "site": "https://thanhpikachu-design.github.io/zo-pop-privacy/",
+      "web": "https://zopop.thanh-pikachu.workers.dev/",
+      "_why_hidden": "Drinking-party theme (beer mugs in the icon). Google lists drinking games as restricted content for AdSense, so it stays off this page while the site is under review. Set tier to more to show it."
+    }
+  ],
+  "apps": [
+    {"slug": "all-recovery", "dir": "AllRecoveryFiles", "store": "playstore", "pkg": "com.thanhdesign.allrecoveryfiles"},
+    {"slug": "all-pdf-reader", "dir": "PdfConverterPro", "store": "playstore", "pkg": "com.thanhdesign.pdfconverterpro"},
+    {"slug": "photo-resizer", "dir": "PhotoResizerKB", "store": "playstore", "pkg": "com.thanhdesign.photoresizerkb"},
+    {"slug": "voice-changer", "dir": "VoiceMorphStudio", "store": "playstore", "pkg": "com.thanhdesign.voicemorphstudio"},
+    {"slug": "work-hours", "dir": "ShiftPayLog", "store": "playstore", "pkg": "com.thanhdesign.shiftpaylog"},
+    {"slug": "omnistream", "dir": "OmniStreamHub", "store": "playstore", "pkg": "com.thanhdesign.omnistreamhub"},
+    {"slug": "ai-cleaner", "dir": "SmartCleanerAI", "store": "playstore", "pkg": "com.smartcleaner.storage.ai",
+     "title": {"en": "AI Cleaner: Phone Storage", "vi": "AI Cleaner: Phone Storage"}}
+  ]
+}

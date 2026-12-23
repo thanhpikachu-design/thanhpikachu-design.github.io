@@ -1,0 +1,12 @@
+{
+ "en": {
+  "title": "Work Hours & Pay Tracker",
+  "short": "Clock in, plan shifts and estimate pay for every job, even offline.",
+  "full": "Record work hours without an account. Clock in and out with one tap, add a missed shift and correct an entry when you need to. Keep several jobs in one app with their own hourly rates and currencies.\n\nPlan your schedule in daily, weekly and monthly views. Set shift reminders and view your clock status from an Android home screen widget. Try light or dark mode on your phone or tablet.\n\nEstimate gross earnings from the hours you record. Set your overtime threshold, night hours and holiday premiums and account for unpaid breaks. View income trends by currency. Export PDF and CSV reports for your records and create a backup you can restore from a file you choose. Your timesheet and pay details stay on your device unless you choose to export or back them up. Estimates depend on the rules you enter and are intended for personal reference."
+ },
+ "vi": {
+  "title": "Chấm công và tính lương",
+  "short": "Chấm công, lên lịch ca và ước tính lương từng công việc khi ngoại tuyến.",
+  "full": "Chấm vào và ra chỉ bằng một lần bấm. Thêm hoặc sửa ca nếu quên chấm. Theo dõi nhiều công việc, mỗi việc có đơn giá giờ và loại tiền tệ riêng. Bạn có thể dùng ngay mà không cần tài khoản.\n\nXem lịch theo ngày, tuần và tháng. Cài nhắc ca, theo dõi trạng thái chấm công từ tiện ích màn hình chính Android và chọn chế độ sáng hoặc tối trên điện thoại, máy tính bảng.\n\nĐặt ngưỡng tăng ca, khung giờ đêm và phụ cấp ngày lễ. Trừ thời gian nghỉ không lương và xem biểu đồ thu nhập ước tính theo từng loại tiền. Xuất báo cáo PDF, CSV để đối chiếu và sao lưu vào tệp bạn chọn để khôi phục sau. Dữ liệu chấm công và lương nằm trên thiết bị trừ khi bạn tự xuất hoặc sao lưu. Số tiền là ước tính theo quy tắc bạn nhập."
+ }
+}

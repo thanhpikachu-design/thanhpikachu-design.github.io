@@ -1,0 +1,78 @@
+# Trang studio: https://thanhpikachu-design.github.io/
+
+Thư mục `StudioWebsite` là bản sao của kho GitHub công khai `thanhpikachu-design/thanhpikachu-design.github.io`.
+GitHub Pages phát thẳng nhánh `main`, thư mục gốc. Đẩy lên là trang đổi sau khoảng 1 phút.
+
+Trang này là trang gốc của tên miền, dùng để đăng ký Google AdSense. Các trang riêng của từng game
+(`/<tên-game>-privacy/`) nằm ở kho khác và không bị thư mục này đụng tới.
+
+## Cập nhật trang
+
+Từ thư mục gốc `Android App`:
+
+```powershell
+powershell -File StudioWebsite\_src\publish.ps1 "Update Room Sort Cat links"
+```
+
+Script làm bốn việc: đọc lại hồ sơ Store và ảnh của từng game, hỏi xem link nào đã mở, dựng lại trang,
+đẩy lên GitHub rồi so trang thật với thư mục này. Chỉ một game đổi thì thêm tên: `-Only room-sort-cat`.
+
+Chạy tay từng bước:
+
+```powershell
+python StudioWebsite\_src\build.py --refresh room-sort-cat --check --links
+node StudioWebsite\_src\check_pages.cjs          # cần máy chủ thử: python -m http.server 8191 --directory StudioWebsite
+python StudioWebsite\_src\build.py --verify      # sau khi đẩy
+```
+
+`check_pages.cjs` mở mọi trang ở 5 bề ngang, báo chữ tràn, một chữ rớt một mình xuống dòng cuối, ảnh không tải,
+và chụp ảnh toàn trang để xem lại.
+
+## Khi nào phải chạy
+
+- Vừa phát hành xong một game Android (bản thử nghiệm kín được duyệt, hoặc lên công khai).
+- Game có trang riêng hoặc bản chơi trên web mới.
+- Đổi tên, mô tả, icon, ảnh bìa, ảnh chụp trên Store.
+
+## Thêm hoặc sửa một game
+
+Sửa `_src/games.json`. Mỗi game một mục, thứ tự trong tệp là thứ tự trên trang.
+
+| Mục | Ý nghĩa |
+|---|---|
+| `tier` | `featured`: một màn lớn và một trang riêng. `more`: ô nhỏ ở cuối. `hidden`: không lên trang. |
+| `stage` | `dev`: chưa có trên Google Play. `closed`: đang thử nghiệm kín, có nút Google Play (người ngoài nhóm thử thấy 404). `public`: đã công khai. Link Store trả 200 thì trang tự ghi là đã công khai. |
+| `dir` | Thư mục game trong `Android App`, hoặc `gh:chủ/kho` nếu mã nằm ở máy khác (Yarn Sort Scarf). |
+| `site`, `web` | Trang riêng và bản chơi web. Chỉ hiện khi địa chỉ trả 200 ở lần `--check` gần nhất. |
+| `noVi` | `true`: không hiện ở trang tiếng Việt (game nhóm Đỏ theo luật dữ liệu Việt Nam, như Caro Nhà Mình). |
+
+Tên, mô tả lấy từ `playstore/aso_store_listings_18_languages.json` của game (tiếng Anh và tiếng Việt).
+Ảnh lấy từ `playstore/graphics/`: icon 512, ảnh bìa 1024×500, 4 ảnh điện thoại đầu. Không vẽ ảnh mới.
+
+ZôPop đang để `hidden`: game có chủ đề uống bia rượu, Google xếp nội dung đó vào loại hạn chế quảng cáo.
+Muốn hiện thì đổi `tier` thành `more`.
+
+## Sửa chữ và giao diện
+
+- Chữ của trang (tiếng Anh, tiếng Việt, trang Giới thiệu, Liên hệ, Quyền riêng tư): `_src/site_copy.py`.
+- Giao diện: `_src/style.css`. Nền đen, chữ trắng đậm, mỗi game một màn, theo kiểu trang chủ voodoo.io.
+- Không sửa tay các tệp HTML: lần dựng sau sẽ ghi đè.
+
+## Google AdSense
+
+- Đã có sẵn: `ads.txt` ở gốc và thẻ `<meta name="google-adsense-account">` trên mọi trang. Hai thứ này đủ để
+  AdSense xác nhận chủ trang.
+- Chưa gắn mã quảng cáo. Khi AdSense duyệt trang, tạo tệp rỗng `_src/ADSENSE_LIVE` rồi chạy lại `publish.ps1`:
+  mọi trang sẽ nạp mã `adsbygoogle.js` (quảng cáo tự động), và câu "trang chưa có quảng cáo" trong chính sách
+  quyền riêng tư tự bỏ đi. Nhớ bật thông báo đồng ý cho châu Âu trong AdSense trước.
+
+## Không được đụng
+
+`ads.txt`, `app-ads.txt`, `.well-known/assetlinks.json` (liên kết ứng dụng của StreakNest), `.nojekyll`.
+Script dựng trang không ghi vào các tệp này.
+
+## Tên miền riêng
+
+GitHub Pages gắn được tên miền riêng miễn phí. Nhưng gắn vào kho này thì mọi trang con `/<tên-game>-privacy/`
+cũng chuyển sang tên miền mới (địa chỉ cũ tự chuyển hướng). Trước khi gắn phải tính tới link chính sách
+quyền riêng tư và `app-ads.txt` đã khai trên Play Console và AdMob.

@@ -1,0 +1,844 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Builds the studio site served at https://thanhpikachu-design.github.io/ (this repository, branch main, folder /).
+
+    python _src/build.py                      render every page from _src/data (fast, no network)
+    python _src/build.py --refresh            first re-read each game's store listing and pictures
+    python _src/build.py --refresh room-sort-cat arrow-cove      ... only these games
+    python _src/build.py --check              ask Google Play and the game pages which links are live
+    python _src/build.py --links              check every link and picture of the built pages
+    python _src/build.py --verify             after pushing: compare the live site with this folder
+
+Games, their order and their links are in _src/games.json. The words of the site are in _src/site_copy.py,
+the look is in _src/style.css. Never edit the generated HTML by hand: it is written again on every run.
+Files this script never touches: ads.txt, app-ads.txt, .well-known/, .nojekyll.
+"""
+import argparse
+import datetime
+import hashlib
+import html
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parent
+ROOT = SRC.parent              # the repository = the served site
+WORKSPACE = ROOT.parent        # the "Android App" folder that holds every game
+sys.path.insert(0, str(SRC))
+import site_copy as C          # noqa: E402
+
+LANGS = ("en", "vi")
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+PLAY = "https://play.google.com/store/apps/details?id="
+ADS_LIVE = (SRC / "ADSENSE_LIVE").exists()   # create this empty file once AdSense has approved the site
+GENERATED_DIRS = ("games", "vi", "about", "contact", "privacy")
+e = html.escape
+
+
+def say(*a):
+    print(*a, flush=True)
+
+
+# ------------------------------------------------------------------------------------------------ data
+def load_config():
+    return json.loads((SRC / "games.json").read_text(encoding="utf-8"))
+
+
+def read_json(path, default):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def write_text(path, text):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "wb") as f:            # plain write: OneDrive breaks write-then-rename
+        f.write(text.encode("utf-8"))
+
+
+def listing_texts(store_dir):
+    """English and Vietnamese title, short and full description from a game's store listing file."""
+    out = {}
+    aso = read_json(store_dir / "aso_store_listings_18_languages.json", None)
+    if isinstance(aso, list):
+        for it in aso:
+            code = it.get("playConsoleCode") or it.get("locale") or ""
+            lang = {"en-US": "en", "vi": "vi"}.get(code)
+            if lang:
+                out[lang] = {"title": it.get("title", "").strip(), "short": it.get("shortDescription", "").strip(),
+                             "full": it.get("fullDescription", "").strip()}
+    return out
+
+
+def fetch_from_github(repo, store, want_shots):
+    """Copy a game's listing and pictures out of a private GitHub repository into a temporary folder."""
+    tmp = Path(tempfile.mkdtemp(prefix="studio_site_"))
+    def get(rel, to):
+        to.parent.mkdir(parents=True, exist_ok=True)
+        with open(to, "wb") as f:
+            r = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw",
+                                f"repos/{repo}/contents/{rel}"], stdout=f, stderr=subprocess.PIPE)
+        if r.returncode:
+            to.unlink(missing_ok=True)
+        return r.returncode == 0
+    get(f"{store}/aso_store_listings_18_languages.json", tmp / "aso_store_listings_18_languages.json")
+    get(f"{store}/graphics/icon_512x512.png", tmp / "graphics" / "icon_512x512.png")
+    get(f"{store}/graphics/feature_graphic_1024x500.png", tmp / "graphics" / "feature_graphic_1024x500.png")
+    r = subprocess.run(["gh", "api", f"repos/{repo}/contents/{store}/graphics/phone_screenshots",
+                        "--jq", '.[] | select(.type=="file") | .name'], capture_output=True, text=True)
+    names = sorted(n for n in r.stdout.split() if n.lower().endswith(".png"))[:want_shots]
+    for n in names:
+        get(f"{store}/graphics/phone_screenshots/{n}", tmp / "graphics" / "phone_screenshots" / n)
+    return tmp
+
+
+def make_pictures(slug, gfx, tier, shots=4):
+    """Shrink the store pictures to WebP. Only existing art is used; nothing new is drawn."""
+    from PIL import Image
+    out = ROOT / "assets" / "img" / slug
+    out.mkdir(parents=True, exist_ok=True)
+    made = {"icon": False, "cover": False, "shots": 0}
+    icon = gfx / "icon_512x512.png"
+    if icon.exists():
+        im = Image.open(icon).convert("RGBA")
+        side = 256 if tier == "featured" else 160
+        im.resize((side, side), Image.LANCZOS).save(out / "icon.webp", quality=88, method=6)
+        made["icon"] = True
+    if tier != "featured":
+        return made
+    cover = gfx / "feature_graphic_1024x500.png"
+    if cover.exists():
+        im = Image.open(cover).convert("RGB")
+        im.save(out / "cover.webp", quality=82, method=6)
+        im.resize((640, 312), Image.LANCZOS).save(out / "cover-640.webp", quality=80, method=6)
+        im.save(out / "cover.jpg", quality=84, optimize=True, progressive=True)
+        from PIL import ImageFilter
+        im.resize((160, 78), Image.LANCZOS).filter(ImageFilter.GaussianBlur(9)).save(out / "bg.webp", quality=72, method=6)
+        made["cover"] = True
+    files = sorted((gfx / "phone_screenshots").glob("*.png"))[:shots] if (gfx / "phone_screenshots").is_dir() else []
+    if files:                                  # keep the old ones when the source has none (a failed download, say)
+        for old in out.glob("shot-*.webp"):
+            old.unlink()
+    for i, f in enumerate(files, 1):
+        im = Image.open(f).convert("RGB")
+        w = 540
+        im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(out / f"shot-{i}.webp", quality=78, method=6)
+        made["shots"] += 1
+    return made
+
+
+def refresh(cfg, only):
+    data_dir = SRC / "data"
+    data_dir.mkdir(exist_ok=True)
+    for g in cfg["games"] + cfg["apps"]:
+        if only and g["slug"] not in only:
+            continue
+        tier = g.get("tier", "app")
+        if tier == "hidden":
+            continue
+        tmp = None
+        if g["dir"].startswith("gh:"):
+            tmp = fetch_from_github(g["dir"][3:], g["store"], 4)
+            store, gfx = tmp, tmp / "graphics"
+        else:
+            store = WORKSPACE / g["dir"] / Path(g["store"])
+            gfx = store / "graphics"
+        if not store.is_dir():
+            say(f"  [!] {g['slug']}: {store} not found here, keeping what the site already has")
+            continue
+        texts = listing_texts(store)
+        for lang, t in (g.get("title") or {}).items():
+            texts.setdefault(lang, {"title": t, "short": "", "full": ""})
+        if "en" in texts:
+            texts.setdefault("vi", texts["en"])
+            write_text(data_dir / f"{g['slug']}.json", json.dumps(texts, ensure_ascii=False, indent=1) + "\n")
+        made = make_pictures(g["slug"], gfx, tier)
+        say(f"  {g['slug']}: text {'+'.join(sorted(texts)) or 'MISSING'}, icon {made['icon']}, "
+            f"cover {made['cover']}, screenshots {made['shots']}")
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+    make_site_art(cfg)
+
+
+def make_site_art(cfg):
+    """Site icon and the share picture, put together from the games' own covers."""
+    from PIL import Image, ImageDraw
+    assets = ROOT / "assets"
+    for side in (48, 180, 512):
+        k = side / 48
+        im = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([0, 0, side - 1, side - 1], radius=round(12 * k), fill="#000000")
+        for x, y, col in ((9, 9, "#ffffff"), (26, 9, "#ffffff"), (9, 26, "#ffffff"), (26, 26, "#ffc531")):
+            d.rounded_rectangle([round(x * k), round(y * k), round((x + 13) * k), round((y + 13) * k)],
+                                radius=round(4 * k), fill=col)
+        im.save(assets / f"icon-{side}.png", optimize=True)
+    covers = [ROOT / "assets" / "img" / g["slug"] / "cover.jpg" for g in cfg["games"] if g["tier"] == "featured"]
+    covers = [c for c in covers if c.exists()][:9]
+    if covers:
+        sheet = Image.new("RGB", (1200, 630), "#000000")
+        cols = 3
+        rows = -(-len(covers) // cols)
+        cw, ch = 1200 // cols, 630 // rows
+        for i, c in enumerate(covers):
+            im = Image.open(c).convert("RGB")
+            scale = max(cw / im.width, ch / im.height)
+            im = im.resize((round(im.width * scale) + 1, round(im.height * scale) + 1), Image.LANCZOS)
+            left, top = (im.width - cw) // 2, (im.height - ch) // 2
+            sheet.paste(im.crop((left, top, left + cw, top + ch)), ((i % cols) * cw, (i // cols) * ch))
+        sheet.save(assets / "share.jpg", quality=84, optimize=True, progressive=True)
+
+
+def http_code(url, tries=2):
+    for _ in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.status
+        except urllib.error.HTTPError as err:
+            return err.code
+        except Exception:
+            continue
+    return 0
+
+
+def play_check_url(pkg):
+    return f"{PLAY}{pkg}&hl=en&gl=US"
+
+
+def check_links(cfg):
+    codes = {}
+    for g in cfg["games"] + cfg["apps"]:
+        if g.get("tier") == "hidden":
+            continue
+        urls = [play_check_url(g["pkg"])]
+        if g.get("site"):
+            urls += [g["site"], g["site"] + "privacy/"]
+        if g.get("web"):
+            urls.append(g["web"])
+        for u in urls:
+            codes[u] = http_code(u)
+            say(f"  {codes[u]}  {u}")
+    write_text(SRC / "data" / "links.json", json.dumps(
+        {"checked": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), "codes": codes},
+        ensure_ascii=False, indent=1) + "\n")
+    return codes
+
+
+def load_games(cfg):
+    codes = read_json(SRC / "data" / "links.json", {}).get("codes", {})
+    games, apps = [], []
+    for g in cfg["games"] + cfg["apps"]:
+        tier = g.get("tier", "app")
+        if tier == "hidden":
+            continue
+        texts = read_json(SRC / "data" / f"{g['slug']}.json", None)
+        img = ROOT / "assets" / "img" / g["slug"]
+        if not texts or not (img / "icon.webp").exists():
+            say(f"  [!] {g['slug']}: no text or icon yet (run --refresh), left out")
+            continue
+        g = dict(g, tier=tier, t=texts, play=PLAY + g["pkg"])
+        live = codes.get(play_check_url(g["pkg"])) == 200
+        g["stage"] = "public" if live else g.get("stage", "dev")
+        g["show_play"] = g["stage"] in ("closed", "public")
+        g["site_ok"] = bool(g.get("site")) and codes.get(g["site"]) == 200
+        g["web_ok"] = bool(g.get("web")) and codes.get(g["web"]) == 200
+        g["policy"] = g["site"] + "privacy/" if g.get("site") and codes.get(g["site"] + "privacy/") == 200 else ""
+        g["shots"] = sorted(p.name for p in img.glob("shot-*.webp"))
+        g["has_cover"] = (img / "cover.webp").exists()
+        if tier == "app":
+            if live:                      # apps are listed only while their Play page is open to everyone
+                apps.append(g)
+        elif tier == "featured" and not g["has_cover"]:
+            say(f"  [!] {g['slug']}: no cover picture, shown as a small tile")
+            games.append(dict(g, tier="more"))
+        else:
+            games.append(g)
+    return games, apps
+
+
+# ------------------------------------------------------------------------------------------------ small helpers
+def names(g, lang):
+    """'Bus Depot Jam: Color Parking' -> ('Bus Depot Jam', 'Color Parking')."""
+    title = g["t"][lang]["title"]
+    head, _, tail = title.partition(":")
+    return head.strip(), tail.strip()
+
+
+def num(n, lang):
+    s = f"{n:,}"
+    return s.replace(",", ".") if lang == "vi" else s
+
+
+def root(lang):
+    return "/vi/" if lang == "vi" else "/"
+
+
+def img(slug, name):
+    return f"/assets/img/{slug}/{name}"
+
+
+def ext(url):
+    """Links that leave this site open in a new tab."""
+    return "" if url.startswith(C.ORIGIN) or url.startswith("/") else ' target="_blank" rel="noopener"'
+
+
+ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>'
+ICON_STORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.6v16.8c0 .5.5.8 1 .5l9-8.9zM15.2 13.2l2.7 2.7-10 5.7zM15.2 10.8 7.9 2.4l10 5.7zM16.5 12l2.9-2.9 2 1.2c.8.4.8 1.5 0 1.9l-2 1.2z"/></svg>'
+LOGO = ('<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="17" height="17" rx="5" fill="#fff"/>'
+        '<rect x="26" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="5" y="26" width="17" height="17" rx="5" fill="#fff"/>'
+        '<rect x="26" y="26" width="17" height="17" rx="5" fill="#ffc531"/></svg>')
+FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12"/>'
+           '<rect x="9" y="9" width="13" height="13" rx="4" fill="#fff"/><rect x="26" y="9" width="13" height="13" rx="4" fill="#fff"/>'
+           '<rect x="9" y="26" width="13" height="13" rx="4" fill="#fff"/><rect x="26" y="26" width="13" height="13" rx="4" fill="#ffc531"/></svg>')
+
+
+def status_chip(g, t):
+    return f'<li class="chip {g["stage"]}">{e(t["st_" + g["stage"]])}</li>'
+
+
+ICON_NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
+
+
+def buttons(g, t):
+    out = []
+    if g["web_ok"]:
+        out.append(f'<a class="btn play" href="{e(g["web"])}"{ext(g["web"])}>{ICON_PLAY}{e(t["play_web"])}</a>')
+    if g["show_play"]:
+        out.append(f'<a class="btn store" href="{e(g["play"])}" target="_blank" rel="noopener">{ICON_STORE}{e(t["play_store"])}</a>')
+    if not out:
+        out.append(f'<span class="btn off">{e(t["soon"])}</span>')
+    return "".join(out)
+
+
+# ------------------------------------------------------------------------------------------------ description
+BULLET = re.compile(r"^[•★\-–*]\s*")
+NBSP = "\u00a0"
+
+
+def tie(text, at_least=150):
+    """Glue the last few words of a long sentence together, so a single word never drops alone onto the last line.
+    Short texts are evened out by the browser (text-wrap: balance), which stops working past six lines."""
+    words = text.rstrip().split(" ")
+    if len(text) < at_least or len(words) < 6:
+        return text
+    k, n = 1, len(words[-1])
+    while k < 5 and n < 20:
+        k += 1
+        n += len(words[-k]) + 1
+    return " ".join(words[:-k]) + " " + NBSP.join(words[-k:])
+
+
+def tie_html(s):
+    """tie() for a string that may hold tags: only the plain words after the last tag are glued."""
+    cut = s.rfind(">") + 1
+    return s if len(s) < 150 or len(s) - cut < 30 else s[:cut] + tie(s[cut:], 0)
+
+
+def describe(full):
+    """Turn a plain-text store description into headings, paragraphs and lists."""
+    out = []
+    for block in re.split(r"\n\s*\n", full.strip()):
+        lines = [ln.strip() for ln in block.split("\n") if ln.strip()]
+        lines = [ln for ln in lines if "http" not in ln and "@" not in ln]   # links and email are in the side box
+        if not lines:
+            continue
+        first = lines[0]
+        if len(lines) > 1 and not BULLET.match(first) and len(first) <= 70 and first[-1] not in ".!:":
+            lines.pop(0)
+            if first.isupper():
+                first = first[0] + first[1:].lower()
+            out.append(f"<h3>{e(first)}</h3>")
+        items = []
+        def flush():
+            if items:
+                out.append("<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>")
+                items.clear()
+        for ln in lines:
+            if BULLET.match(ln):
+                text = BULLET.sub("", ln)
+                label, sep, rest = text.partition(": ")
+                if sep and len(label) <= 28 and len(label.split()) <= 4:
+                    items.append(f"<strong>{e(label)}:</strong> {e(tie(rest))}")
+                else:
+                    items.append(e(tie(text)))
+            else:
+                flush()
+                out.append(f"<p>{e(tie(ln))}</p>")
+        flush()
+    return "\n".join(out)
+
+
+# ------------------------------------------------------------------------------------------------ page shell
+def shell(lang, path, title, desc, body, *, css, share=None, current="", jsonld=None):
+    t = C.T[lang]
+    r = root(lang)
+    other = "vi" if lang == "en" else "en"
+    url = {lg: C.ORIGIN + root(lg) + path for lg in LANGS}
+    share = C.ORIGIN + (share or "/assets/share.jpg")
+    here = ' aria-current="page"'
+    nav = "".join(
+        f'<a href="{href}"{here if key == current else ""}>{e(t["nav_" + key])}</a>'
+        for key, href in (("games", f"{r}#games"), ("about", f"{r}about/"), ("contact", f"{r}contact/"),
+                          ("privacy", f"{r}privacy/")))
+    ads = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={C.ADSENSE_CLIENT}" '
+           'crossorigin="anonymous"></script>\n') if ADS_LIVE else ""
+    ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n' if jsonld else ""
+    brand = f'{LOGO}<span>{C.BRAND} <b>{C.BRAND_TAIL}</b></span>'
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url[lang]}">
+<link rel="alternate" hreflang="en" href="{url['en']}">
+<link rel="alternate" hreflang="vi" href="{url['vi']}">
+<link rel="alternate" hreflang="x-default" href="{url['en']}">
+<meta name="google-adsense-account" content="{C.ADSENSE_CLIENT}">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{C.BRAND} {C.BRAND_TAIL}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{url[lang]}">
+<meta property="og:image" content="{share}">
+<meta property="og:locale" content="{'vi_VN' if lang == 'vi' else 'en_US'}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/bvp-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/{css}">
+{ads}{ld}</head>
+<body>
+<a class="skip" href="#main">{e(t['skip'])}</a>
+<header class="top"><div class="wrap bar">
+<a class="brand" href="{r}">{brand}</a>
+<nav class="nav" aria-label="{e(t['foot_site'])}">{nav}</nav>
+<a class="lang" href="{root(other)}{path}" lang="{other}" hreflang="{other}">{e(t['other_lang'])}</a>
+</div></header>
+<main id="main">
+{body}
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-in">
+<div><a class="brand" href="{r}">{brand}</a><p>{e(t['foot_about'])}</p></div>
+<div><h2>{e(t['foot_site'])}</h2><ul>
+<li><a href="{r}#games">{e(t['nav_games'])}</a></li>
+<li><a href="{r}about/">{e(t['nav_about'])}</a></li>
+<li><a href="{r}contact/">{e(t['nav_contact'])}</a></li>
+<li><a href="{r}privacy/">{e(t['nav_privacy'])}</a></li>
+</ul></div>
+<div><h2>{e(t['foot_contact'])}</h2><ul>
+<li><a href="mailto:{C.EMAIL}">{C.EMAIL}</a></li>
+<li><a href="{C.PLAY_DEV}" target="_blank" rel="noopener">Google Play</a></li>
+<li><a href="{C.YOUTUBE}" target="_blank" rel="noopener">YouTube</a></li>
+</ul></div>
+</div>
+<p class="legal">{e(t['foot_legal'])}</p>
+</div></footer>
+</body>
+</html>
+"""
+
+
+# ------------------------------------------------------------------------------------------------ pages
+def chips_of(g, t, lang, free=False):
+    out = status_chip(g, t)
+    if g.get("levels"):
+        out += f'<li class="chip">{num(g["levels"], lang)} {e(t["levels"])}</li>'
+    if free:
+        out += f'<li class="chip">{e(t["free"])}</li>'
+    return out
+
+
+def show(g, t, lang):
+    """One screen of the home page: the game's art on the right, its name, one sentence and its links on the left."""
+    name, sub = names(g, lang)
+    slug = g["slug"]
+    href = f'{root(lang)}games/{slug}/'
+    phone = ""
+    if g["shots"]:
+        phone = (f'<img class="show-phone" src="{img(slug, g["shots"][0])}" width="540" height="960" '
+                 f'alt="{e(t["shot_alt"].format(name=name, n=1))}" loading="lazy" decoding="async">')
+    return f"""<section class="show" id="{slug}" aria-labelledby="t-{slug}">
+<img class="show-bg" src="{img(slug, 'bg.webp')}" width="160" height="78" alt="" aria-hidden="true" loading="lazy" decoding="async">
+<div class="wrap show-in">
+<div>
+<img class="show-icon" src="{img(slug, 'icon.webp')}" width="88" height="88" alt="{e(t['icon_alt'].format(name=name))}" loading="lazy" decoding="async">
+<h2 id="t-{slug}"><a href="{href}">{e(name)}</a></h2>
+{f'<p class="kind">{e(sub)}</p>' if sub else ''}
+<p class="tag">{e(g['t'][lang]['short'])}</p>
+<ul class="chips">{chips_of(g, t, lang)}</ul>
+<div class="btns">{buttons(g, t)}</div>
+<a class="arrow" href="{href}">{e(t['details'])}{ICON_NEXT}</a>
+</div>
+<div class="show-art"><a class="show-cover" href="{href}" tabindex="-1" aria-hidden="true"><img src="{img(slug, 'cover-640.webp')}" srcset="{img(slug, 'cover-640.webp')} 640w, {img(slug, 'cover.webp')} 1024w" sizes="(min-width:900px) 600px, 92vw" width="1024" height="500" alt="" loading="lazy" decoding="async"></a>{phone}</div>
+</div>
+</section>"""
+
+
+def tile(g, t, lang, link_page=False):
+    name, sub = names(g, lang)
+    links = []
+    if link_page:
+        links.append(f'<a href="{root(lang)}games/{g["slug"]}/">{e(t["details"])}</a>')
+    else:
+        if g["web_ok"]:
+            links.append(f'<a href="{e(g["web"])}"{ext(g["web"])}>{e(t["play_web"])}</a>')
+        if g["show_play"]:
+            links.append(f'<a href="{e(g["play"])}" target="_blank" rel="noopener">{e(t["play_store"])}</a>')
+        if g["site_ok"]:
+            links.append(f'<a href="{e(g["site"])}">{e(t["g_site"])}</a>')
+    return f"""<li class="tile"><img src="{img(g['slug'], 'icon.webp')}" width="68" height="68" alt="{e(t['icon_alt'].format(name=name))}" loading="lazy" decoding="async">
+<div><h3>{e(name)}</h3><p>{e(g['t'][lang]['short'])}</p><p class="links">{''.join(links)}</p></div></li>"""
+
+
+def home(lang, games, apps, css):
+    t = C.T[lang]
+    r = root(lang)
+    shown = [g for g in games if not (lang == "vi" and g.get("noVi"))]
+    feat = [g for g in shown if g["tier"] == "featured"]
+    more = [g for g in shown if g["tier"] == "more"]
+    levels = sum(g.get("levels", 0) for g in feat) // 1000 * 1000
+
+    def reel(copy):
+        hide = ' aria-hidden="true"' if copy else ""
+        tab = ' tabindex="-1"' if copy else ""
+        return "".join(
+            f'<li{hide}><a href="#{g["slug"]}"{tab}><img src="{img(g["slug"], "icon.webp")}" width="256" height="256" '
+            f'alt="{"" if copy else e(names(g, lang)[0])}" decoding="async"></a></li>' for g in feat)
+    why = "".join(f'<li><span class="n">{i:02d}</span><h3>{e(h)}</h3><p>{e(p)}</p></li>'
+                  for i, (h, p) in enumerate(t["why"], 1))
+    more_html = ""
+    if more:
+        more_html = f"""<section class="sec tight"><div class="wrap">
+<div class="sec-head"><h2>{e(t['more_h2'])}</h2><p>{e(t['more_p'])}</p></div>
+<ul class="tiles">{''.join(tile(g, t, lang) for g in more)}</ul>
+</div></section>"""
+    apps_html = ""
+    if apps:
+        items = "".join(
+            f'<li><a href="{e(a["play"])}" target="_blank" rel="noopener"><img src="{img(a["slug"], "icon.webp")}" width="60" height="60" alt="" loading="lazy" decoding="async">'
+            f'<b>{e(names(a, lang)[0])}</b><small>{e(names(a, lang)[1])}</small></a></li>' for a in apps)
+        apps_html = f"""<section class="sec tight"><div class="wrap">
+<div class="sec-head"><h2>{e(t['apps_h2'])}</h2><p>{e(t['apps_p'])}</p></div>
+<ul class="apps">{items}<li><a class="all" href="{C.PLAY_DEV}" target="_blank" rel="noopener">{ICON_NEXT}<b>{e(t['apps_all'])}</b></a></li></ul>
+</div></section>"""
+    body = f"""<section class="hero"><div class="wrap">
+<h1>{e(t['hero_h1'])}</h1>
+<p class="h1b">{e(t['hero_sub'])}</p>
+<p class="lead">{e(t['hero_p'])}</p>
+</div>
+<div class="reel"><ul>{reel(False)}{reel(True)}</ul></div>
+</section>
+<div id="games">
+{chr(10).join(show(g, t, lang) for g in feat)}
+</div>
+<div class="wrap"><p class="note">{t['note']}</p></div>
+<section class="sec"><div class="wrap about">
+<div><h2>{e(t['about_h2'])}</h2><p>{e(t['about_p'])}</p><a class="arrow" href="{r}about/">{e(t['learn'])}{ICON_NEXT}</a></div>
+<ul class="nums"><li><b>{len(feat)}</b><span>{e(t['stat_games'])}</span></li><li><b>{num(levels, lang)}+</b><span>{e(t['stat_levels'])}</span></li><li><b>{e(t['stat_langs_n'])}</b><span>{e(t['stat_langs'])}</span></li><li><b>{e(t['stat_off_n'])}</b><span>{e(t['stat_offline'])}</span></li></ul>
+</div></section>
+<section class="sec tight"><div class="wrap">
+<div class="sec-head"><h2>{e(t['why_h2'])}</h2><p>{e(t['why_p'])}</p></div>
+<ul class="why">{why}</ul>
+</div></section>
+{more_html}
+{apps_html}
+<section class="sec hello"><div class="wrap">
+<h2>{e(t['hello_h2'])}</h2>
+<p>{e(t['hello_p'])}</p>
+<a class="btn play" href="{r}contact/">{e(t['hello_btn'])}</a>
+</div></section>"""
+    ld = {"@context": "https://schema.org", "@type": "Organization", "name": f"{C.BRAND} {C.BRAND_TAIL}",
+          "url": C.ORIGIN + "/", "logo": C.ORIGIN + "/assets/icon-512.png", "email": C.EMAIL,
+          "sameAs": [C.PLAY_DEV, C.YOUTUBE]}
+    return shell(lang, "", t["home_title"], t["home_desc"], body, css=css, current="games", jsonld=ld)
+
+
+def game_page(lang, g, games, css):
+    t = C.T[lang]
+    r = root(lang)
+    name, sub = names(g, lang)
+    txt = g["t"][lang]
+    chips = chips_of(g, t, lang, free=True)
+    shots = ""
+    if g["shots"]:
+        lis = "".join(
+            f'<li><img src="{img(g["slug"], s)}" width="540" height="960" alt="{e(t["shot_alt"].format(name=name, n=i))}" loading="lazy" decoding="async"></li>'
+            for i, s in enumerate(g["shots"], 1))
+        shots = f'<section class="sec tight"><div class="wrap"><div class="sec-head"><h2>{e(t["g_shots"])}</h2></div><ul class="shots">{lis}</ul></div></section>'
+    facts = [(t["g_platform"], t["g_android_web"] if g["web_ok"] else t["g_android"]), (t["g_price"], t["free"])]
+    if g.get("levels"):
+        facts.append((t["g_levels"], num(g["levels"], lang)))
+    facts += [(t["g_status"], t["st_" + g["stage"]]), (t["g_maker"], C.BRAND)]
+    side = []
+    if g["web_ok"]:
+        side.append(f'<a class="btn play" href="{e(g["web"])}"{ext(g["web"])}>{ICON_PLAY}{e(t["play_web"])}</a>')
+    if g["show_play"]:
+        side.append(f'<a class="btn store" href="{e(g["play"])}" target="_blank" rel="noopener">{ICON_STORE}{e(t["play_store"])}</a>')
+    if g["site_ok"]:
+        side.append(f'<a class="btn line" href="{e(g["site"])}">{e(t["g_site"])}</a>')
+    fine = []
+    if g["stage"] == "closed":
+        fine.append(e(t["g_closed_note"]))
+    elif g["stage"] == "dev":
+        fine.append(e(t["g_dev_note"]))
+    if g["policy"]:
+        fine.append(f'<a href="{e(g["policy"])}">{e(t["g_policy"])}</a>')
+    others = [x for x in games if x["tier"] == "featured" and x["slug"] != g["slug"]
+              and not (lang == "vi" and x.get("noVi"))]
+    at = [x["slug"] for x in games if x["tier"] == "featured"].index(g["slug"])
+    others = (others[at:] + others[:at])[:3]
+    body = f"""<div class="g-top">
+<img class="show-bg" src="{img(g['slug'], 'bg.webp')}" width="160" height="78" alt="" aria-hidden="true">
+<div class="wrap">
+<p class="crumbs"><a href="{r}">{e(t['crumb_home'])}</a><span>›</span><a href="{r}#games">{e(t['nav_games'])}</a><span>›</span>{e(name)}</p>
+<section class="g-hero">
+<div class="g-art"><img src="{img(g['slug'], 'cover.webp')}" width="1024" height="500" alt="{e(t['art_alt'].format(name=name))}" fetchpriority="high"></div>
+<div>
+<div class="g-id"><img src="{img(g['slug'], 'icon.webp')}" width="88" height="88" alt="{e(t['icon_alt'].format(name=name))}">
+<div><h1>{e(name)}</h1>{f'<p class="kind">{e(sub)}</p>' if sub else ''}</div></div>
+<p class="tag">{e(txt['short'])}</p>
+<ul class="chips">{chips}</ul>
+<div class="btns">{buttons(g, t)}</div>
+</div>
+</section>
+</div>
+</div>
+{shots}
+<section class="sec tight"><div class="wrap cols">
+<div class="prose"><h2>{e(t['g_about'])}</h2>
+{describe(txt['full'])}
+</div>
+<aside class="side"><h2>{e(t['g_where'])}</h2>
+<dl class="facts">{''.join(f'<dt>{e(k)}</dt><dd>{e(v)}</dd>' for k, v in facts)}</dl>
+{''.join(side)}
+{''.join(f'<p class="fine">{f}</p>' for f in fine)}
+</aside>
+</div></section>
+<section class="sec tight"><div class="wrap">
+<div class="sec-head"><h2>{e(t['g_more'])}</h2></div>
+<ul class="tiles">{''.join(tile(x, t, lang, link_page=True) for x in others)}</ul>
+</div></section>"""
+    ld = {"@context": "https://schema.org", "@type": "VideoGame", "name": name, "description": txt["short"],
+          "image": C.ORIGIN + img(g["slug"], "cover.jpg"), "url": C.ORIGIN + r + f"games/{g['slug']}/",
+          "applicationCategory": "Game", "genre": "Puzzle",
+          "operatingSystem": "Android" + (", Web browser" if g["web_ok"] else ""),
+          "gamePlatform": ["Android"] + (["Web browser"] if g["web_ok"] else []),
+          "inLanguage": lang, "publisher": {"@type": "Organization", "name": C.BRAND},
+          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+    title = f"{txt['title']} | {C.BRAND} {C.BRAND_TAIL}"
+    return shell(lang, f"games/{g['slug']}/", title, txt["short"], body, css=css,
+                 share=img(g["slug"], "cover.jpg"), jsonld=ld)
+
+
+def text_page(lang, key, css):
+    t = C.T[lang]
+    title, desc, lede, blocks = C.PAGES[key][lang]
+    fill = {"email": C.EMAIL, "phone": C.PHONE_SHOWN, "youtube": C.YOUTUBE, "playdev": C.PLAY_DEV,
+            "updated": C.UPDATED[lang], "root": root(lang)}
+    out = []
+    for b in blocks:
+        kind = b[0]
+        if kind == "h2":
+            out.append(f"<h2>{e(b[1])}</h2>")
+        elif kind == "p":
+            out.append(f"<p>{tie_html(b[1].format(**fill))}</p>")
+        elif kind == "p_noads":
+            if not ADS_LIVE:
+                out.append(f"<p>{tie_html(b[1].format(**fill))}</p>")
+        elif kind == "ul":
+            out.append("<ul>" + "".join(f"<li>{tie_html(i.format(**fill))}</li>" for i in b[1]) + "</ul>")
+        elif kind == "contact":
+            a, p, y = C.CONTACT_LABELS[lang]
+            out.append(f"""</div><ul class="contact">
+<li><span>{e(a)}</span><a href="mailto:{C.EMAIL}">{C.EMAIL}</a></li>
+<li><span>{e(p)}</span><a href="tel:{C.PHONE}">{C.PHONE_SHOWN}</a></li>
+<li><span>{e(y)}</span><a href="{C.YOUTUBE}" target="_blank" rel="noopener">@StudioAppVN</a></li>
+</ul><div class="prose">""")
+    body = f"""<div class="wrap page">
+<h1>{e(title)}</h1>
+<p class="lede">{e(lede.format(**fill))}</p>
+<div class="prose">
+{chr(10).join(out)}
+</div>
+</div>""".replace('<div class="prose">\n</div>', "")
+    return shell(lang, f"{key}/", f"{title} | {C.BRAND} {C.BRAND_TAIL}", desc, body, css=css, current=key)
+
+
+def not_found(css):
+    t, v = C.T["en"], C.T["vi"]
+    body = f"""<div class="wrap page">
+<h1>{e(t['nf_title'])}</h1>
+<p class="lede">{e(t['nf_p'])}</p>
+<p><a class="btn play" href="/">{e(t['nf_btn'])}</a></p>
+<p class="lede" lang="vi">{e(v['nf_p'])} <a href="/vi/">{e(v['nf_btn'])}</a></p>
+</div>"""
+    page = shell("en", "", t["nf_title"], t["nf_p"], body, css=css)
+    return page.replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"', 1)
+
+
+def render(cfg):
+    games, apps = load_games(cfg)
+    assets = ROOT / "assets"
+    assets.mkdir(exist_ok=True)
+    style = (SRC / "style.css").read_text(encoding="utf-8")
+    css = f"site.{hashlib.sha256(style.encode()).hexdigest()[:8]}.css"
+    for old in assets.glob("site.*.css"):
+        old.unlink()
+    write_text(assets / css, style)
+    write_text(assets / "favicon.svg", FAVICON)
+    for d in GENERATED_DIRS:
+        shutil.rmtree(ROOT / d, ignore_errors=True)
+    pages = {}
+    for lang in LANGS:
+        base = "vi/" if lang == "vi" else ""
+        pages[base + "index.html"] = home(lang, games, apps, css)
+        for g in games:
+            if g["tier"] == "featured" and not (lang == "vi" and g.get("noVi")):
+                pages[f"{base}games/{g['slug']}/index.html"] = game_page(lang, g, games, css)
+        for key in C.PAGES:
+            pages[f"{base}{key}/index.html"] = text_page(lang, key, css)
+    today = datetime.date.today().isoformat()
+    urls = [C.ORIGIN + "/" + p[:-len("index.html")] for p in pages]
+    pages["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                            + "".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
+    pages["robots.txt"] = f"User-agent: *\nAllow: /\nDisallow: /_src/\n\nSitemap: {C.ORIGIN}/sitemap.xml\n"
+    pages["404.html"] = not_found(css)
+    for rel, text in pages.items():
+        write_text(ROOT / rel, text)
+    feat = [g["slug"] for g in games if g["tier"] == "featured"]
+    more = [g["slug"] for g in games if g["tier"] == "more"]
+    say(f"built {len(pages)} files | cards: {', '.join(feat)} | tiles: {', '.join(more)} | apps: {len(apps)}"
+        f" | AdSense script: {'ON' if ADS_LIVE else 'off (meta tag and ads.txt only)'}")
+    for g in games:
+        gaps = [k for k, ok in (("web", g["web_ok"]), ("Google Play", g["show_play"]), ("game page", g["site_ok"])) if not ok]
+        if gaps:
+            say(f"  no link yet: {g['slug']}: {', '.join(gaps)}")
+    return pages, games, apps
+
+
+# ------------------------------------------------------------------------------------------------ checks
+HREF = re.compile(r'(?:href|src)="([^"]+)"')
+SRCSET = re.compile(r'srcset="([^"]+)"')
+
+
+def built_files():
+    skip = {".git", "_src"}
+    for p in ROOT.rglob("*"):
+        if p.is_file() and not (set(p.relative_to(ROOT).parts) & skip):
+            yield p
+
+
+def check_built(games):
+    """Every internal link and picture must exist; every outside link is fetched once."""
+    inside, outside = set(), {}
+    for p in built_files():
+        if p.suffix != ".html":
+            continue
+        text = p.read_text(encoding="utf-8")
+        refs = HREF.findall(text) + [u.split()[0] for s in SRCSET.findall(text) for u in s.split(",")]
+        for ref in refs:
+            ref = html.unescape(ref)
+            if ref.startswith(("mailto:", "tel:", "#", "data:")):
+                continue
+            if ref.startswith(C.ORIGIN):
+                tail = ref[len(C.ORIGIN):]
+                if tail.split("/")[1:2] and (ROOT / tail.split("/")[1]).exists() or tail in ("", "/"):
+                    ref = tail or "/"
+            if ref.startswith("/"):
+                inside.add((ref.split("#")[0], p.relative_to(ROOT).as_posix()))
+            elif ref.startswith("http"):
+                outside.setdefault(ref, p.relative_to(ROOT).as_posix())
+    bad = 0
+    for ref, where in sorted(inside):
+        target = ROOT / ref.lstrip("/")
+        if ref.endswith("/"):
+            target = target / "index.html"
+        if not target.exists():
+            bad += 1
+            say(f"  MISSING {ref}  (in {where})")
+    say(f"inside the site: {len(inside)} links and pictures, {bad} missing")
+    waiting = {g["play"] for g in games if g["stage"] == "closed"}
+    for ref, where in sorted(outside.items()):
+        if "googlesyndication" in ref or "schema.org" in ref:
+            continue
+        code = http_code(ref)
+        if code == 200:
+            mark = "ok  "
+        elif ref in waiting and code == 404:
+            mark = "wait"       # closed testing: opens when the game goes public
+        elif code in (403, 429):
+            mark = "shut"       # the site turns scripts away; open it in a browser to be sure
+        else:
+            mark = "FAIL"
+            bad += 1
+        say(f"  {mark} {code}  {ref}")
+    return bad
+
+
+def verify_live(pages):
+    bad = 0
+    stamp = int(datetime.datetime.now().timestamp())
+    def same(rel):
+        nonlocal bad
+        url = C.ORIGIN + "/" + (rel[:-len("index.html")] if rel.endswith("index.html") else rel)
+        try:
+            # a fresh query string gets past the ten-minute cache in front of GitHub Pages
+            req = urllib.request.Request(f"{url}?t={stamp}", headers={"User-Agent": UA, "Cache-Control": "no-cache"})
+            live = urllib.request.urlopen(req, timeout=30).read()
+            ok = live.replace(b"\r\n", b"\n") == (ROOT / rel).read_bytes().replace(b"\r\n", b"\n")
+        except Exception as err:
+            ok, live = False, str(err).encode()
+        bad += not ok
+        say(f"  {'same' if ok else 'DIFFERENT'}  {url}")
+    for rel in sorted(pages):
+        if rel != "404.html":
+            same(rel)
+    for rel in ("ads.txt", "app-ads.txt", ".well-known/assetlinks.json"):
+        same(rel)
+    say(f"live site: {bad} files differ from this folder" if bad else "live site matches this folder")
+    return bad
+
+
+def main():
+    if hasattr(sys.stdout, "buffer"):
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--refresh", nargs="*", metavar="SLUG", help="re-read listings and pictures (all games, or the ones named)")
+    ap.add_argument("--check", action="store_true", help="ask which Google Play pages, game pages and web versions are live")
+    ap.add_argument("--links", action="store_true", help="check every link and picture of the built pages")
+    ap.add_argument("--verify", action="store_true", help="compare the live site with this folder")
+    a = ap.parse_args()
+    cfg = load_config()
+    if a.refresh is not None:
+        say("reading listings and pictures")
+        refresh(cfg, set(a.refresh))
+    if a.check:
+        say("checking which links are live")
+        check_links(cfg)
+    pages, games, _ = render(cfg)
+    bad = 0
+    if a.links:
+        bad += check_built(games)
+    if a.verify:
+        bad += verify_live(pages)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()
