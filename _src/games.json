@@ -73,6 +73,8 @@
       "web": "https://thanhpikachu-design.github.io/hidden-owl-privacy/play/",
       "levels": 135, "accent": "#6a62d6"
     },
+    {"slug": "toy-plane-kitchen", "dir": "KitchenAirRace", "store": "playstore", "pkg": "com.thanhdesign.toyplanekitchen", "tier": "featured", "stage": "dev",
+     "site": "https://thanhpikachu-design.github.io/toy-plane-kitchen-privacy/", "web": "https://thanhpikachu-design.github.io/toy-plane-kitchen-privacy/play/", "levels": 40, "accent": "#d9452f"},
     {
       "slug": "solve-my-cube", "dir": "SolveMyCube", "store": "playstore",
       "pkg": "com.thanhdesign.solvemycube", "tier": "featured", "stage": "closed",
