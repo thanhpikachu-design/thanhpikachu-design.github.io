@@ -59,7 +59,7 @@
     },
     {
       "slug": "room-sort-cat", "dir": "RoomSortCat", "store": "playstore",
-      "pkg": "com.thanhdesign.roomsortcat", "tier": "featured", "stage": "dev",
+      "pkg": "com.thanhdesign.roomsortcat", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/room-sort-cat-privacy/",
       "web": "https://thanhpikachu-design.github.io/room-sort-cat-privacy/play/",
       "levels": 2400, "accent": "#e2603a"
