@@ -76,6 +76,17 @@
     {"slug": "toy-plane-kitchen", "dir": "KitchenAirRace", "store": "playstore", "pkg": "com.thanhdesign.toyplanekitchen", "tier": "featured", "stage": "dev",
      "site": "https://thanhpikachu-design.github.io/toy-plane-kitchen-privacy/", "web": "https://thanhpikachu-design.github.io/toy-plane-kitchen-privacy/play/", "levels": 40, "accent": "#d9452f"},
     {
+      "slug": "hydraulic-press-boss",
+      "dir": "HydraulicPressBoss",
+      "store": "playstore",
+      "pkg": "com.thanhdesign.hydraulicpressboss",
+      "tier": "featured",
+      "stage": "dev",
+      "site": "https://thanhpikachu-design.github.io/hydraulic-press-boss-privacy/",
+      "web": "https://thanhpikachu-design.github.io/hydraulic-press-boss-privacy/play/",
+      "accent": "#f08a1c"
+    },
+    {
       "slug": "solve-my-cube", "dir": "SolveMyCube", "store": "playstore",
       "pkg": "com.thanhdesign.solvemycube", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/solve-my-cube-privacy/",

@@ -37,7 +37,7 @@ T = {
         "hello_p": "Found a bug, a level that feels unfair or a sentence that sounds wrong in your language? "
                    "We read every message.",
         "hello_btn": "Write to us",
-        "stat_games": "puzzle games", "stat_levels": "levels", "stat_langs": "languages", "stat_langs_n": "Up to 50",
+        "stat_games": "games", "stat_levels": "levels", "stat_langs": "languages", "stat_langs_n": "Up to 50",
         "stat_off_n": "Offline", "stat_offline": "no internet needed",
         "games_h2": "Our puzzle games",
         "games_p": "Open a game to read how it plays. Most of them run right here in your browser, with no download "
@@ -106,7 +106,7 @@ T = {
         "hello_h2": "Viết cho chúng tôi",
         "hello_p": "Bạn gặp lỗi, thấy một màn chưa hợp lý hay một câu dịch nghe chưa ổn? Thư nào chúng tôi cũng đọc.",
         "hello_btn": "Gửi thư",
-        "stat_games": "game giải đố", "stat_levels": "màn chơi", "stat_langs": "ngôn ngữ", "stat_langs_n": "Tới 50",
+        "stat_games": "game", "stat_levels": "màn chơi", "stat_langs": "ngôn ngữ", "stat_langs_n": "Tới 50",
         "stat_off_n": "Offline", "stat_offline": "không cần mạng",
         "games_h2": "Các game giải đố",
         "games_p": "Mở từng game để xem cách chơi. Phần lớn chơi được ngay trên trình duyệt, không cần tải về, "
