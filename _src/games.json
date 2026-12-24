@@ -65,6 +65,13 @@
       "levels": 2400, "accent": "#e2603a"
     },
     {
+      "slug": "hidden-owl", "dir": "HiddenOwl", "store": "playstore",
+      "pkg": "com.thanhdesign.hiddenowl", "tier": "featured", "stage": "dev",
+      "site": "https://thanhpikachu-design.github.io/hidden-owl-privacy/",
+      "web": "https://thanhpikachu-design.github.io/hidden-owl-privacy/play/",
+      "levels": 135, "accent": "#6a62d6"
+    },
+    {
       "slug": "solve-my-cube", "dir": "SolveMyCube", "store": "playstore",
       "pkg": "com.thanhdesign.solvemycube", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/solve-my-cube-privacy/",
