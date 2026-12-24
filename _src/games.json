@@ -64,6 +64,8 @@
       "web": "https://thanhpikachu-design.github.io/room-sort-cat-privacy/play/",
       "levels": 2400, "accent": "#e2603a"
     },
+    {"slug": "tower-smash-cove", "dir": "TowerSmashCove", "store": "playstore", "pkg": "com.thanhdesign.towersmashcove", "tier": "featured", "stage": "dev",
+     "site": "https://thanhpikachu-design.github.io/tower-smash-cove-privacy/", "web": "https://thanhpikachu-design.github.io/tower-smash-cove-privacy/play/", "levels": 900, "accent": "#d94a5c"},
     {
       "slug": "hidden-owl", "dir": "HiddenOwl", "store": "playstore",
       "pkg": "com.thanhdesign.hiddenowl", "tier": "featured", "stage": "dev",
