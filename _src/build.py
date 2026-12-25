@@ -137,6 +137,18 @@ def make_pictures(slug, gfx, tier, shots=4):
     return made
 
 
+FILM = ("doan.mp4", "phim.mp4", "bia.webp")       # silent loop, whole film with sound, waiting picture
+
+
+def copy_film(slug, src):
+    """A game that has all three files in playstore/video/trang_chu shows its film on the site."""
+    if all((src / n).exists() for n in FILM):
+        out = ROOT / "assets" / "video" / slug
+        out.mkdir(parents=True, exist_ok=True)
+        for n in FILM:
+            shutil.copyfile(src / n, out / n)
+
+
 def refresh(cfg, only):
     data_dir = SRC / "data"
     data_dir.mkdir(exist_ok=True)
@@ -163,6 +175,7 @@ def refresh(cfg, only):
             texts.setdefault("vi", texts["en"])
             write_text(data_dir / f"{g['slug']}.json", json.dumps(texts, ensure_ascii=False, indent=1) + "\n")
         made = make_pictures(g["slug"], gfx, tier)
+        copy_film(g["slug"], store / "video" / "trang_chu")
         say(f"  {g['slug']}: text {'+'.join(sorted(texts)) or 'MISSING'}, icon {made['icon']}, "
             f"cover {made['cover']}, screenshots {made['shots']}")
         if tmp:
@@ -256,6 +269,7 @@ def load_games(cfg):
         g["policy"] = g["site"] + "privacy/" if g.get("site") and codes.get(g["site"] + "privacy/") == 200 else ""
         g["shots"] = sorted(p.name for p in img.glob("shot-*.webp"))
         g["has_cover"] = (img / "cover.webp").exists()
+        g["film"] = all((ROOT / "assets" / "video" / g["slug"] / n).exists() for n in FILM)
         if tier == "app":
             if live:                      # apps are listed only while their Play page is open to everyone
                 apps.append(g)
@@ -464,13 +478,28 @@ def chips_of(g, t, lang, free=False):
     return out
 
 
+def film(g, t, lang, cls):
+    """The game's film: a silent loop that runs while it is on screen, and a button for the whole film with sound.
+    Everything is served from this site. Without scripts the button opens the film file."""
+    name = names(g, lang)[0]
+    at = f"/assets/video/{g['slug']}/"
+    return (f'<div class="{cls} film"><video muted loop playsinline preload="none" poster="{at}bia.webp" data-src="{at}doan.mp4" '
+            f'width="1280" height="720" aria-label="{e(t["film_alt"].format(name=name))}"></video>'
+            f'<a class="film-go" href="{at}phim.mp4">{ICON_PLAY}<span>{e(t["film"])}</span></a></div>')
+
+
 def show(g, t, lang):
     """One screen of the home page: the game's art on the right, its name, one sentence and its links on the left."""
     name, sub = names(g, lang)
     slug = g["slug"]
     href = f'{root(lang)}games/{slug}/'
     phone = ""
-    if g["shots"]:
+    art = (f'<a class="show-cover" href="{href}" tabindex="-1" aria-hidden="true"><img src="{img(slug, 'cover-640.webp')}" '
+           f'srcset="{img(slug, 'cover-640.webp')} 640w, {img(slug, 'cover.webp')} 1024w" sizes="(min-width:900px) 600px, 92vw" '
+           f'width="1024" height="500" alt="" loading="lazy" decoding="async"></a>')
+    if g["film"]:
+        art = film(g, t, lang, "show-cover")
+    elif g["shots"]:
         phone = (f'<img class="show-phone" src="{img(slug, g["shots"][0])}" width="540" height="960" '
                  f'alt="{e(t["shot_alt"].format(name=name, n=1))}" loading="lazy" decoding="async">')
     return f"""<section class="show" id="{slug}" aria-labelledby="t-{slug}">
@@ -485,7 +514,7 @@ def show(g, t, lang):
 <div class="btns">{buttons(g, t)}</div>
 <a class="arrow" href="{href}">{e(t['details'])}{ICON_NEXT}</a>
 </div>
-<div class="show-art"><a class="show-cover" href="{href}" tabindex="-1" aria-hidden="true"><img src="{img(slug, 'cover-640.webp')}" srcset="{img(slug, 'cover-640.webp')} 640w, {img(slug, 'cover.webp')} 1024w" sizes="(min-width:900px) 600px, 92vw" width="1024" height="500" alt="" loading="lazy" decoding="async"></a>{phone}</div>
+<div class="show-art{' has-film' if g['film'] else ''}">{art}{phone}</div>
 </div>
 </section>"""
 
@@ -603,12 +632,16 @@ def game_page(lang, g, games, css):
               and not (lang == "vi" and x.get("noVi"))]
     at = [x["slug"] for x in games if x["tier"] == "featured"].index(g["slug"])
     others = (others[at:] + others[:at])[:3]
+    art = (f'<div class="g-art"><img src="{img(g["slug"], "cover.webp")}" width="1024" height="500" '
+           f'alt="{e(t["art_alt"].format(name=name))}" fetchpriority="high"></div>')
+    if g["film"]:
+        art = film(g, t, lang, "g-art")
     body = f"""<div class="g-top">
 <img class="show-bg" src="{img(g['slug'], 'bg.webp')}" width="160" height="78" alt="" aria-hidden="true">
 <div class="wrap">
 <p class="crumbs"><a href="{r}">{e(t['crumb_home'])}</a><span>›</span><a href="{r}#games">{e(t['nav_games'])}</a><span>›</span>{e(name)}</p>
 <section class="g-hero">
-<div class="g-art"><img src="{img(g['slug'], 'cover.webp')}" width="1024" height="500" alt="{e(t['art_alt'].format(name=name))}" fetchpriority="high"></div>
+{art}
 <div>
 <div class="g-id"><img src="{img(g['slug'], 'icon.webp')}" width="88" height="88" alt="{e(t['icon_alt'].format(name=name))}">
 <div><h1>{e(name)}</h1>{f'<p class="kind">{e(sub)}</p>' if sub else ''}</div></div>
@@ -719,7 +752,14 @@ def render(cfg):
                             + "".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     pages["robots.txt"] = f"User-agent: *\nAllow: /\nDisallow: /_src/\n\nSitemap: {C.ORIGIN}/sitemap.xml\n"
     pages["404.html"] = not_found(css)
+    code = (SRC / "film.js").read_text(encoding="utf-8")
+    js = f"film.{hashlib.sha256(code.encode()).hexdigest()[:8]}.js"
+    for old in assets.glob("film.*.js"):
+        old.unlink()
+    write_text(assets / js, code)
     for rel, text in pages.items():
+        if 'class="film-go"' in text:
+            pages[rel] = text = text.replace("</body>", f'<script src="/assets/{js}" defer></script>\n</body>')
         write_text(ROOT / rel, text)
     feat = [g["slug"] for g in games if g["tier"] == "featured"]
     more = [g["slug"] for g in games if g["tier"] == "more"]

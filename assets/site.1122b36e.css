@@ -229,3 +229,14 @@ ul{margin:0;padding:0}
 @media (max-width:760px){.foot-in{grid-template-columns:1fr 1fr}.foot-in>div:first-child{grid-column:1/-1}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Film: silent loop in the picture frame, button for the whole film with sound */
+.show-art.has-film{padding:0}
+.film{position:relative;aspect-ratio:16/9;background:#111}
+.film video{display:block;width:100%;height:100%;object-fit:cover}
+.film.on video{object-fit:contain}
+.film-go{position:absolute;left:18px;bottom:18px;display:inline-flex;align-items:center;gap:9px;padding:13px 20px 13px 16px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font:800 16px/1.1 var(--head);text-decoration:none;white-space:nowrap;transition:background .15s}
+.film-go svg{width:18px;height:18px;flex:none;fill:currentColor}
+.film-go:hover{background:#000}
+.film.on .film-go{display:none}
+@media (max-width:480px){.film-go{left:12px;bottom:12px;font-size:15px;padding:11px 16px 11px 13px}}
