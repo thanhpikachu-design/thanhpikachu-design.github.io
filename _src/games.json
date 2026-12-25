@@ -23,7 +23,7 @@
     },
     {
       "slug": "capybara-shooter", "dir": "gh:thanhpikachu-design/CapybaraShooter", "store": "playstore",
-      "pkg": "com.thanhdesign.capybarashooter", "tier": "featured", "stage": "dev",
+      "pkg": "com.thanhdesign.capybarashooter", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/capybara-shooter-privacy/",
       "web": "https://thanhpikachu-design.github.io/capybara-shooter-privacy/play/",
       "accent": "#e0643c"
