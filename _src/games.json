@@ -26,6 +26,7 @@
       "pkg": "com.thanhdesign.capybarashooter", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/capybara-shooter-privacy/",
       "web": "https://thanhpikachu-design.github.io/capybara-shooter-privacy/play/",
+      "playgama": "https://playgama.ai/play/3kp5am2k42kj7l",
       "accent": "#e0643c"
     },
     {
@@ -33,6 +34,7 @@
       "pkg": "com.thanhdesign.busdepotjam", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/bus-depot-jam-privacy/",
       "web": "https://thanhpikachu-design.github.io/bus-depot-jam-privacy/play/",
+      "playgama": "https://playgama.ai/play/tusc4lmflbfvth",
       "levels": 1600, "accent": "#2f7df6"
     },
     {
@@ -40,6 +42,7 @@
       "pkg": "com.thanhdesign.colonyjoy", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/ant-puzzle-cubes-privacy/",
       "web": "https://thanhpikachu-design.github.io/ant-puzzle-cubes-privacy/play/",
+      "playgama": "https://playgama.ai/play/vyhqoclenqymbs",
       "levels": 4800, "accent": "#f08a1c"
     },
     {
@@ -47,6 +50,7 @@
       "pkg": "com.thanhdesign.untieropedock", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/untie-rope-dock-privacy/",
       "web": "https://thanhpikachu-design.github.io/untie-rope-dock-privacy/play/",
+      "playgama": "https://playgama.ai/play/c4qq2eog4eodjj",
       "levels": 1600, "accent": "#1594c9"
     },
     {
@@ -54,6 +58,7 @@
       "pkg": "com.thanhdesign.ropecutgarden", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/rope-cut-garden-privacy/",
       "web": "https://thanhpikachu-design.github.io/rope-cut-garden-privacy/play/",
+      "playgama": "https://playgama.ai/play/qbyt24mbtxp2gl",
       "levels": 180, "accent": "#4fae2a"
     },
     {
@@ -61,6 +66,7 @@
       "pkg": "com.thanhdesign.sandbusbeach", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/sand-bus-beach-privacy/",
       "web": "https://thanhpikachu-design.github.io/sand-bus-beach-privacy/play/",
+      "playgama": "https://playgama.ai/play/fba43xr6jj5pgf",
       "levels": 1200, "accent": "#12a5b8"
     },
     {
@@ -68,6 +74,7 @@
       "pkg": "com.thanhdesign.yarnsortscarf", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/yarn-sort-scarf-privacy/",
       "web": "https://thanhpikachu-design.github.io/yarn-sort-scarf-privacy/play/",
+      "playgama": "https://playgama.ai/play/gkqqblo2jklwkj",
       "levels": 900, "accent": "#7a48d8"
     },
     {
@@ -75,6 +82,7 @@
       "pkg": "com.thanhdesign.arrowpuzzle", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/arrow-puzzle-privacy/",
       "web": "https://thanhpikachu-design.github.io/arrow-puzzle-privacy/play/",
+      "playgama": "https://playgama.ai/play/nmy5l5pdo7cdzs",
       "levels": 14406, "accent": "#14a37f"
     },
     {
@@ -82,19 +90,23 @@
       "pkg": "com.thanhdesign.roomsortcat", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/room-sort-cat-privacy/",
       "web": "https://thanhpikachu-design.github.io/room-sort-cat-privacy/play/",
+      "playgama": "https://playgama.ai/play/ochyhp3h6phq26",
       "levels": 2400, "accent": "#e2603a"
     },
     {"slug": "tower-smash-cove", "dir": "TowerSmashCove", "store": "playstore", "pkg": "com.thanhdesign.towersmashcove", "tier": "featured", "stage": "closed",
-     "site": "https://thanhpikachu-design.github.io/tower-smash-cove-privacy/", "web": "https://thanhpikachu-design.github.io/tower-smash-cove-privacy/play/", "levels": 900, "accent": "#d94a5c"},
+     "site": "https://thanhpikachu-design.github.io/tower-smash-cove-privacy/",
+     "playgama": "https://playgama.ai/play/dqkxrynddqykwy", "web": "https://thanhpikachu-design.github.io/tower-smash-cove-privacy/play/", "levels": 900, "accent": "#d94a5c"},
     {
       "slug": "hidden-owl", "dir": "HiddenOwl", "store": "playstore",
       "pkg": "com.thanhdesign.hiddenowl", "tier": "featured", "stage": "dev",
       "site": "https://thanhpikachu-design.github.io/hidden-owl-privacy/",
       "web": "https://thanhpikachu-design.github.io/hidden-owl-privacy/play/",
+      "playgama": "https://playgama.ai/play/jwa2emucnfvdsb",
       "levels": 135, "accent": "#6a62d6"
     },
     {"slug": "toy-plane-kitchen", "dir": "KitchenAirRace", "store": "playstore", "pkg": "com.thanhdesign.toyplanekitchen", "tier": "featured", "stage": "dev",
-     "site": "https://thanhpikachu-design.github.io/toy-plane-kitchen-privacy/", "web": "https://thanhpikachu-design.github.io/toy-plane-kitchen-privacy/play/", "levels": 40, "accent": "#d9452f"},
+     "site": "https://thanhpikachu-design.github.io/toy-plane-kitchen-privacy/",
+     "playgama": "https://playgama.ai/play/k5pwhom42v2gkp", "web": "https://thanhpikachu-design.github.io/toy-plane-kitchen-privacy/play/", "levels": 40, "accent": "#d9452f"},
     {
       "slug": "hydraulic-press-boss",
       "dir": "HydraulicPressBoss",
@@ -104,6 +116,7 @@
       "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/hydraulic-press-boss-privacy/",
       "web": "https://thanhpikachu-design.github.io/hydraulic-press-boss-privacy/play/",
+      "playgama": "https://playgama.ai/play/vlpjyugxfjkbni",
       "accent": "#f08a1c"
     },
     {
