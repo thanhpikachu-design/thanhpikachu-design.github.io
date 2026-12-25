@@ -87,6 +87,18 @@
       "accent": "#f08a1c"
     },
     {
+      "slug": "wool-dragon-lamb",
+      "dir": "WoolDragonLamb",
+      "store": "playstore",
+      "pkg": "com.thanhdesign.wooldragonlamb",
+      "tier": "featured",
+      "stage": "dev",
+      "site": "https://thanhpikachu-design.github.io/wool-dragon-lamb-privacy/",
+      "web": "https://thanhpikachu-design.github.io/wool-dragon-lamb-privacy/play/",
+      "levels": 360,
+      "accent": "#f08a1c"
+    },
+    {
       "slug": "solve-my-cube", "dir": "SolveMyCube", "store": "playstore",
       "pkg": "com.thanhdesign.solvemycube", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/solve-my-cube-privacy/",
