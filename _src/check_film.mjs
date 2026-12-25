@@ -3,7 +3,7 @@
    and the box must return to the loop at the end. Needs a test server like check_pages.cjs, or give the live address. */
 import {pathToFileURL, fileURLToPath} from 'node:url'; import {join, dirname} from 'node:path'; import {readdirSync} from 'node:fs';
 const here = dirname(fileURLToPath(import.meta.url)), {chromium} = await import(pathToFileURL(join(here, '../../.agents/skills/game-web-nhieu-cong/scripts/chrome_an.mjs')));
-const site = (process.argv[2] || 'http://127.0.0.1:8191').replace(/\/$/, ''), pics = process.argv[3], slugs = readdirSync(join(here, '../assets/video'));
+const site = (process.argv[2] || 'http://127.0.0.1:8191').replace(/\/$/, ''), pics = process.argv[3], slugs = readdirSync(join(here, '../assets/video')).filter(x => !process.argv[4] || process.argv[4].split(',').includes(x));   // third argument: only these games
 const b = await chromium.launch({channel: 'chrome', headless: true}); let bad = 0; const sleep = t => new Promise(r => setTimeout(r, t));
 const say = (ok, ...a) => { if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', ...a); };
 for (const [w, h, s] of [[1280, 800, 1], [390, 844, 2]]) {
