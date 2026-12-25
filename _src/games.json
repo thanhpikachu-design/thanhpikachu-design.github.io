@@ -98,13 +98,13 @@
      "playgama": "https://playgama.ai/play/dqkxrynddqykwy", "web": "https://thanhpikachu-design.github.io/tower-smash-cove-privacy/play/", "levels": 900, "accent": "#d94a5c"},
     {
       "slug": "hidden-owl", "dir": "HiddenOwl", "store": "playstore",
-      "pkg": "com.thanhdesign.hiddenowl", "tier": "featured", "stage": "dev",
+      "pkg": "com.thanhdesign.hiddenowl", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/hidden-owl-privacy/",
       "web": "https://thanhpikachu-design.github.io/hidden-owl-privacy/play/",
       "playgama": "https://playgama.ai/play/jwa2emucnfvdsb",
       "levels": 135, "accent": "#6a62d6"
     },
-    {"slug": "toy-plane-kitchen", "dir": "KitchenAirRace", "store": "playstore", "pkg": "com.thanhdesign.toyplanekitchen", "tier": "featured", "stage": "dev",
+    {"slug": "toy-plane-kitchen", "dir": "KitchenAirRace", "store": "playstore", "pkg": "com.thanhdesign.toyplanekitchen", "tier": "featured", "stage": "closed",
      "site": "https://thanhpikachu-design.github.io/toy-plane-kitchen-privacy/",
      "playgama": "https://playgama.ai/play/k5pwhom42v2gkp", "web": "https://thanhpikachu-design.github.io/toy-plane-kitchen-privacy/play/", "levels": 40, "accent": "#d9452f"},
     {
