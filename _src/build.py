@@ -99,6 +99,8 @@ def fetch_from_github(repo, store, want_shots):
     names = sorted(n for n in r.stdout.split() if n.lower().endswith(".png"))[:want_shots]
     for n in names:
         get(f"{store}/graphics/phone_screenshots/{n}", tmp / "graphics" / "phone_screenshots" / n)
+    for n in FILM:
+        get(f"{store}/video/trang_chu/{n}", tmp / "video" / "trang_chu" / n)
     return tmp
 
 
