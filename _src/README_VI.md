@@ -44,7 +44,15 @@ Sửa `_src/games.json`. Mỗi game một mục, thứ tự trong tệp là th�
 | `stage` | `dev`: chưa có trên Google Play. `closed`: đang thử nghiệm kín, có nút Google Play (người ngoài nhóm thử thấy 404). `public`: đã công khai. Link Store trả 200 thì trang tự ghi là đã công khai. |
 | `dir` | Thư mục game trong `Android App`, hoặc `gh:chủ/kho` nếu mã nằm ở máy khác (Yarn Sort Scarf). |
 | `site`, `web` | Trang riêng và bản chơi web. Chỉ hiện khi địa chỉ trả 200 ở lần `--check` gần nhất. |
+| `playgama` | Trang game trên Playgama. Playgama đổi địa chỉ khi game vào danh mục chính thức, lúc đó sửa lại ở đây. |
 | `noVi` | `true`: không hiện ở trang tiếng Việt (game nhóm Đỏ theo luật dữ liệu Việt Nam, như Caro Nhà Mình). |
+
+**Đầu trang chủ là lưới toàn bộ game** (chủ máy yêu cầu 25/12/2026): thấy hết mọi game ngay màn đầu, bấm game nào thì trang chạy xuống đúng game đó.
+Lưới tự lấy mọi game `featured`, không phải sửa tay. Nút "Games" ở thanh trên đưa về lại lưới.
+
+**Phim của game:** để ba tệp trong `playstore/video/trang_chu/` của game: `doan.mp4` (đoạn chạy im lặng, 960×540, khoảng 20 giây, 1 MB),
+`phim.mp4` (trọn phim có tiếng, 1280×720, dưới 10 MB), `bia.webp` (ảnh chờ, 1280×720). Lần `--refresh` kế tiếp trang chủ và trang game tự có phim.
+Kiểm bằng `node StudioWebsite/_src/check_film.mjs`. Mẫu lệnh cắt phim: xem WoolDragonLamb.
 
 Tên, mô tả lấy từ `playstore/aso_store_listings_18_languages.json` của game (tiếng Anh và tiếng Việt).
 Ảnh lấy từ `playstore/graphics/`: icon 512, ảnh bìa 1024×500, 4 ảnh điện thoại đầu. Không vẽ ảnh mới.

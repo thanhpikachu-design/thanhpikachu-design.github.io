@@ -239,6 +239,8 @@ def check_links(cfg):
             urls += [g["site"], g["site"] + "privacy/"]
         if g.get("web"):
             urls.append(g["web"])
+        if g.get("playgama"):
+            urls.append(g["playgama"])
         for u in urls:
             codes[u] = http_code(u)
             say(f"  {codes[u]}  {u}")
@@ -264,6 +266,7 @@ def load_games(cfg):
         live = codes.get(play_check_url(g["pkg"])) == 200
         g["stage"] = "public" if live else g.get("stage", "dev")
         g["show_play"] = g["stage"] in ("closed", "public")
+        g["playgama_ok"] = bool(g.get("playgama")) and codes.get(g["playgama"]) == 200
         g["site_ok"] = bool(g.get("site")) and codes.get(g["site"]) == 200
         g["web_ok"] = bool(g.get("web")) and codes.get(g["web"]) == 200
         g["policy"] = g["site"] + "privacy/" if g.get("site") and codes.get(g["site"] + "privacy/") == 200 else ""
@@ -330,6 +333,8 @@ def buttons(g, t):
         out.append(f'<a class="btn play" href="{e(g["web"])}"{ext(g["web"])}>{ICON_PLAY}{e(t["play_web"])}</a>')
     if g["show_play"]:
         out.append(f'<a class="btn store" href="{e(g["play"])}" target="_blank" rel="noopener">{ICON_STORE}{e(t["play_store"])}</a>')
+    if g["playgama_ok"]:
+        out.append(f'<a class="btn line" href="{e(g["playgama"])}" target="_blank" rel="noopener">{ICON_PLAY}Playgama</a>')
     if not out:
         out.append(f'<span class="btn off">{e(t["soon"])}</span>')
     return "".join(out)
@@ -543,12 +548,12 @@ def home(lang, games, apps, css):
     more = [g for g in shown if g["tier"] == "more"]
     levels = sum(g.get("levels", 0) for g in feat) // 1000 * 1000
 
-    def reel(copy):
-        hide = ' aria-hidden="true"' if copy else ""
-        tab = ' tabindex="-1"' if copy else ""
-        return "".join(
-            f'<li{hide}><a href="#{g["slug"]}"{tab}><img src="{img(g["slug"], "icon.webp")}" width="256" height="256" '
-            f'alt="{"" if copy else e(names(g, lang)[0])}" decoding="async"></a></li>' for g in feat)
+    # Every game at a glance; a tap runs down to that game's own screen. The last two words of a long name stay together.
+    def short(g):
+        words = names(g, lang)[0].split(" ")
+        return " ".join(words[:-2] + [NBSP.join(words[-2:])]) if len(words) > 2 else " ".join(words)
+    wall = "".join(f'<li><a href="#{g["slug"]}"><img src="{img(g["slug"], "icon.webp")}" width="256" height="256" alt="" decoding="async">'
+                   f'<b>{e(short(g))}</b></a></li>' for g in feat)
     why = "".join(f'<li><span class="n">{i:02d}</span><h3>{e(h)}</h3><p>{e(p)}</p></li>'
                   for i, (h, p) in enumerate(t["why"], 1))
     more_html = ""
@@ -566,14 +571,14 @@ def home(lang, games, apps, css):
 <div class="sec-head"><h2>{e(t['apps_h2'])}</h2><p>{e(t['apps_p'])}</p></div>
 <ul class="apps">{items}<li><a class="all" href="{C.PLAY_DEV}" target="_blank" rel="noopener">{ICON_NEXT}<b>{e(t['apps_all'])}</b></a></li></ul>
 </div></section>"""
-    body = f"""<section class="hero"><div class="wrap">
+    body = f"""<section class="hero" id="games"><div class="wrap">
 <h1>{e(t['hero_h1'])}</h1>
-<p class="h1b">{e(t['hero_sub'])}</p>
+<p class="h1b">{e(t['hero_sub'].format(n=len(feat)))}</p>
+<ul class="wall">{wall}</ul>
 <p class="lead">{e(t['hero_p'])}</p>
 </div>
-<div class="reel"><ul>{reel(False)}{reel(True)}</ul></div>
 </section>
-<div id="games">
+<div>
 {chr(10).join(show(g, t, lang) for g in feat)}
 </div>
 <div class="wrap"><p class="note">{t['note']}</p></div>
@@ -621,6 +626,8 @@ def game_page(lang, g, games, css):
         side.append(f'<a class="btn store" href="{e(g["play"])}" target="_blank" rel="noopener">{ICON_STORE}{e(t["play_store"])}</a>')
     if g["site_ok"]:
         side.append(f'<a class="btn line" href="{e(g["site"])}">{e(t["g_site"])}</a>')
+    if g["playgama_ok"]:
+        side.append(f'<a class="btn line" href="{e(g["playgama"])}" target="_blank" rel="noopener">{ICON_PLAY}Playgama</a>')
     fine = []
     if g["stage"] == "closed":
         fine.append(e(t["g_closed_note"]))

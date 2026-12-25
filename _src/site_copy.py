@@ -26,7 +26,7 @@ T = {
         "home_desc": "Free puzzle games from a small independent studio: Bus Depot Jam, Ant Puzzle Cubes, Untie Rope Dock, "
                      "Rope Cut Garden and more. Play in your browser or on Android.",
         "hero_h1": "Free puzzle games",
-        "hero_sub": "for your phone and your browser",
+        "hero_sub": "{n} games for your phone and your browser",
         "hero_p": "We are a small studio that makes calm, colorful puzzles about buses, ropes, yarn, ants and sleepy cats. "
                   "A computer solves every level before it reaches you, so there is always a way through.",
         "about_h2": "About us",
@@ -95,7 +95,7 @@ T = {
         "home_desc": "Game giải đố miễn phí của một studio nhỏ: Bến Xe Buýt, Ant Puzzle Cubes, Gỡ Dây Rối, Cắt Dây Vườn Hoa "
                      "và nhiều game khác. Chơi ngay trên trình duyệt hoặc trên Android.",
         "hero_h1": "Game giải đố miễn phí",
-        "hero_sub": "cho điện thoại và trình duyệt",
+        "hero_sub": "{n} game cho điện thoại và trình duyệt",
         "hero_p": "Chúng tôi là một studio nhỏ, làm những game giải đố nhẹ nhàng, nhiều màu sắc về xe buýt, dây thừng, "
                   "cuộn len, đàn kiến và những chú mèo ham ngủ. Màn nào cũng được máy tính giải thử trước, "
                   "nên luôn có lời giải.",

@@ -82,7 +82,6 @@ const measure = () => {
         await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
         await Promise.all([...document.images].map(im => im.decode().catch(() => 0)));     // painted, not only fetched
         await document.fonts.ready;
-        for (const el of document.querySelectorAll('.reel ul')) el.style.animation = 'none';   // same frame every run
       });
       const res = await page.evaluate(measure);
       layouts++;
