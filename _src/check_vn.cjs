@@ -79,6 +79,7 @@ const look = notice => {
         releaseLookup();
       }
       await page.waitForFunction(() => !document.documentElement.classList.contains('vnw'), null, { timeout: 6000 });
+      await page.waitForLoadState('load'); // the notice is hidden by the stylesheet on unrestricted pages
       const r = await page.evaluate(look, NOTICE);
       got.push(r);
       const where = `${c.name}, ${p}`;
