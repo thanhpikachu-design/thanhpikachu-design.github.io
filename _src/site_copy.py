@@ -14,7 +14,7 @@ PHONE_SHOWN = "+852 5240 5972"
 YOUTUBE = "https://www.youtube.com/@StudioAppVN"
 PLAY_DEV = "https://play.google.com/store/apps/developer?id=LBUtilities"
 ADSENSE_CLIENT = "ca-pub-8011591735458610"
-UPDATED = {"en": "24 December 2026", "vi": "24 tháng 12 năm 2026"}
+UPDATED = {"en": "26 December 2026", "vi": "26 tháng 12 năm 2026"}
 
 T = {
     "en": {
@@ -84,7 +84,14 @@ T = {
                       "and the web.",
         "foot_site": "Site", "foot_contact": "Contact",
         "foot_legal": "© 2026 LBUtilities. Google Play is a trademark of Google LLC.",
-        "nf_title": "Page not found", "nf_p": "This page does not exist, or it has moved.", "nf_btn": "Back to the games",
+        "nf_title": "Page not found", "nf_p": "This page does not exist, or it has moved.", "nf_btn": "Back to the home page",
+        "nav_terms": "Terms",
+        # Shown only to visitors in Vietnam (see VN_GATE in build.py), next to the Vietnamese sentence.
+        "vn_bar": "Test games. We do not publish games in Vietnam.",
+        "vn_p": "The games on this site are test builds for players outside Vietnam. We do not publish games in "
+                "Vietnam, so the games and the links to them are not shown to visitors there. If you are in Vietnam, "
+                "please do not play them. Anyone who reaches a game from Vietnam anyway does so on their own "
+                "initiative and at their own responsibility.",
     },
     "vi": {
         "lang_name": "Tiếng Việt",
@@ -150,7 +157,19 @@ T = {
         "foot_about": "LBUtilities Games là một studio độc lập nhỏ, làm game giải đố miễn phí cho Android và trình duyệt.",
         "foot_site": "Trang", "foot_contact": "Liên hệ",
         "foot_legal": "© 2026 LBUtilities. Google Play là nhãn hiệu của Google LLC.",
-        "nf_title": "Không tìm thấy trang", "nf_p": "Trang này không tồn tại hoặc đã được chuyển đi.", "nf_btn": "Về trang game",
+        "nf_title": "Không tìm thấy trang", "nf_p": "Trang này không tồn tại hoặc đã được chuyển đi.", "nf_btn": "Về trang chủ",
+        "nav_terms": "Điều khoản",
+        # Khách dùng tiếng Việt hoặc vào từ Việt Nam chỉ thấy mấy dòng này thay cho game (chủ máy yêu cầu 26/12/2026).
+        "vn_title": "LBUtilities Games: game thử nghiệm, không phát hành tại Việt Nam",
+        "vn_desc": "Game thử nghiệm. Chúng tôi không phát hành game tại Việt Nam.",
+        "vn_h1": "Game thử nghiệm",
+        "vn_sub": "Chúng tôi không phát hành game tại Việt Nam",
+        "vn_bar": "Game thử nghiệm. Chúng tôi không phát hành game tại Việt Nam.",
+        "vn_p": "Các game của chúng tôi là bản thử nghiệm, làm cho người chơi ở ngoài Việt Nam. Chúng tôi không phát hành "
+                "game tại Việt Nam, nên trang không hiển thị game và đường dẫn tới game cho khách dùng tiếng Việt hoặc "
+                "truy cập từ Việt Nam. Nếu bạn đang ở Việt Nam, xin đừng chơi các game này. Ai vẫn tự tìm cách vào chơi "
+                "từ Việt Nam là tự mình quyết định và tự chịu trách nhiệm.",
+        "vn_terms": "Xem điều khoản",
     },
 }
 
@@ -290,6 +309,9 @@ PAGES = {
                        "We do not ask for your name, email address or any other personal details. The site has no "
                        "accounts, no forms and no comments.",
                        "The pages themselves do not set cookies and do not run analytics.",
+                       "To decide which games to show, the English pages check your browser language and time zone. "
+                       "If needed, your browser connects to Cloudflare or country.is to look up your country from "
+                       "your IP address. We keep only the country code in your browser tab for the session.",
                        'The site is hosted by GitHub Pages. Like every web host, GitHub receives technical data when a '
                        'page is requested, such as the IP address and the browser type, and keeps it in its logs. '
                        'See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" '
@@ -342,10 +364,13 @@ PAGES = {
                        "Chúng tôi không hỏi tên, email hay thông tin cá nhân nào của bạn. Website không có tài khoản, "
                        "không có biểu mẫu, không có phần bình luận.",
                        "Bản thân các trang không đặt cookie và không chạy công cụ đo lường.",
+                       "Để quyết định game nào được hiển thị, các trang tiếng Anh kiểm tra ngôn ngữ và múi giờ của trình duyệt. "
+                       "Khi cần, trình duyệt kết nối với Cloudflare hoặc country.is để tra quốc gia từ địa chỉ IP của bạn. "
+                       "Chúng tôi chỉ giữ mã quốc gia trong thẻ trình duyệt trong phiên hiện tại.",
                        'Website được lưu trữ trên GitHub Pages. Như mọi dịch vụ lưu trữ web, GitHub nhận dữ liệu kỹ thuật '
                        'khi một trang được mở, ví dụ địa chỉ IP và loại trình duyệt, và ghi vào nhật ký của họ. '
                        'Xem <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" '
-                       'rel="noopener">tuyên bố về quyền riêng tư của GitHub</a>.',
+                       'rel="noopener">tuyên bố về quyền riêng tư của GitHub</a>.',
                        "Nếu bạn gửi email cho chúng tôi, địa chỉ và nội dung thư chỉ được dùng để trả lời bạn.",
                    ]),
                    ("h2", "Quảng cáo"),
@@ -378,6 +403,81 @@ PAGES = {
                          'hoặc muốn xóa dữ liệu trong một game của chúng tôi, hãy viết tới <a href="mailto:{email}">{email}</a>.'),
                    ("h2", "Thay đổi"),
                    ("p", "Khi chính sách thay đổi, chúng tôi đăng bản mới ở trang này và đổi ngày ở đầu trang."),
+               ]),
+    },
+    "terms": {
+        "en": ("Terms of use", "The terms for this website and the games it presents: test builds, where the games are offered, "
+                               "your responsibility and ours.",
+               "These terms cover this website and the games and apps it presents. By using them you accept these terms. "
+               "Last updated: {updated}.",
+               [
+                   ("h2", "Test games"),
+                   ("p", "Most games here are test builds: closed tests on Google Play and browser versions where we try "
+                         "new ideas. A test build can change, lose saved progress or go offline at any time, without notice."),
+                   ("h2", "Where the games are offered", "vietnam"),
+                   ("p", "Our games are test builds made for players outside Vietnam. We do not publish or offer games "
+                         "to players in Vietnam."),
+                   ("ul", [
+                       "This website does not show its games, or any link to them, to visitors whose browser is set to "
+                       "Vietnamese or whose connection comes from Vietnam.",
+                       "If you are in Vietnam, please do not play these games.",
+                       "Anyone who chooses to access a game from Vietnam is responsible for that choice. "
+                       "To the extent the law allows, we accept no liability for such use.",
+                       "Apps of ours that send your location off the device are not offered in Vietnam either.",
+                       "When a game or an app is published in Vietnam, this restriction is lifted for it.",
+                   ]),
+                   ("h2", "Your responsibility"),
+                   ("p", "Use the games and apps only where that is lawful for you. You are responsible for following "
+                         "the laws of the place you are in."),
+                   ("h2", "Ads and payments"),
+                   ("p", "The games are free to play. Some of them show ads. This website sells nothing and takes no payments."),
+                   ("h2", "Ownership"),
+                   ("p", "The games, their names, pictures, music and text belong to LBUtilities. You may play them and "
+                         "share links to them. You may not copy, sell or republish them."),
+                   ("h2", "No warranty"),
+                   ("p", "The website, the games and the apps are provided as they are, without any warranty. To the extent "
+                         "the law allows, we are not liable for loss or damage that comes from using them or from not "
+                         "being able to use them."),
+                   ("h2", "Changes and contact"),
+                   ("p", 'We may change these terms. The new version is posted on this page with a new date. '
+                         'Questions: <a href="mailto:{email}">{email}</a>.'),
+               ]),
+        "vi": ("Điều khoản sử dụng", "Điều khoản của website này và các game được giới thiệu ở đây: bản thử nghiệm, nơi game được "
+                                    "cung cấp, trách nhiệm của bạn và của chúng tôi.",
+               "Điều khoản này áp dụng cho website và các game, ứng dụng được giới thiệu ở đây. Khi dùng, bạn đồng ý với "
+               "điều khoản này. Cập nhật lần cuối: {updated}.",
+               [
+                   ("h2", "Game thử nghiệm"),
+                   ("p", "Phần lớn game ở đây là bản thử nghiệm: bản thử nghiệm kín trên Google Play và bản chạy trên trình duyệt "
+                         "để chúng tôi thử ý tưởng mới. Bản thử nghiệm có thể thay đổi, mất tiến trình đã lưu hoặc ngừng chạy "
+                         "bất cứ lúc nào, không báo trước."),
+                   ("h2", "Game được cung cấp ở đâu", "vietnam"),
+                   ("p", "Game của chúng tôi là bản thử nghiệm, làm cho người chơi ở ngoài Việt Nam. Chúng tôi không phát hành "
+                         "và không cung cấp game cho người chơi tại Việt Nam."),
+                   ("ul", [
+                       "Website không hiển thị game và đường dẫn tới game cho khách có trình duyệt đặt tiếng Việt hoặc "
+                       "truy cập từ Việt Nam.",
+                       "Nếu bạn đang ở Việt Nam, xin đừng chơi các game này.",
+                       "Người tự truy cập game từ Việt Nam chịu trách nhiệm về quyết định đó. Trong phạm vi pháp luật cho phép, "
+                       "chúng tôi không chịu trách nhiệm về việc sử dụng đó.",
+                       "Các ứng dụng của chúng tôi có gửi vị trí của bạn ra khỏi máy cũng không được cung cấp tại Việt Nam.",
+                       "Khi một game hoặc ứng dụng được phát hành tại Việt Nam, hạn chế này được gỡ cho game, ứng dụng đó.",
+                   ]),
+                   ("h2", "Trách nhiệm của bạn"),
+                   ("p", "Chỉ dùng game và ứng dụng ở nơi việc đó hợp pháp với bạn. Bạn tự chịu trách nhiệm tuân theo "
+                         "pháp luật của nơi bạn đang ở."),
+                   ("h2", "Quảng cáo và thanh toán"),
+                   ("p", "Game chơi miễn phí. Một số game có quảng cáo. Website này không bán gì và không nhận thanh toán."),
+                   ("h2", "Quyền sở hữu"),
+                   ("p", "Game, tên game, hình ảnh, nhạc và lời thuộc về LBUtilities. Bạn được chơi và chia sẻ đường dẫn. "
+                         "Bạn không được sao chép, bán hay đăng lại."),
+                   ("h2", "Không bảo đảm"),
+                   ("p", "Website, game và ứng dụng được cung cấp đúng như hiện có, không kèm bảo đảm nào. Trong phạm vi "
+                         "pháp luật cho phép, chúng tôi không chịu trách nhiệm về mất mát hay thiệt hại phát sinh từ việc "
+                         "dùng hoặc không dùng được chúng."),
+                   ("h2", "Thay đổi và liên hệ"),
+                   ("p", 'Chúng tôi có thể sửa điều khoản này. Bản mới được đăng ở trang này kèm ngày mới. '
+                         'Thắc mắc xin gửi về <a href="mailto:{email}">{email}</a>.'),
                ]),
     },
 }

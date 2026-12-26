@@ -3,11 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(async function () {
+  const classes = document.documentElement.classList;
+  function showNotice() {
+    classes.add('vn');
+    const removeGames = () => document.querySelectorAll('.novn').forEach(node => node.remove());
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', removeGames, { once: true });
+    } else {
+      removeGames();
+    }
+  }
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    const preview = new URLSearchParams(location.search).get('vn');
+    if (preview === '1') return showNotice();
+    if (preview !== 'auto') return;
+  }
+  const languages = [...(navigator.languages || []), navigator.language || ''];
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  if (languages.some(language => /^vi(?:-|$)/i.test(language)) || /^Asia\/(Ho_Chi_Minh|Saigon)$/.test(timezone)) {
+    return showNotice();
+  }
+  const isCountry = value => typeof value === 'string' && /^[A-Z]{2}$/.test(value) && value !== 'XX';
+  let country;
+  try { country = sessionStorage.getItem('lbu_c'); } catch {}
+  if (country === 'VN') return showNotice();
+  if (isCountry(country)) return;
+
+  async function lookup(url, readCountry) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 1500);
+    try {
+      const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) return;
+      const value = await readCountry(response);
+      if (isCountry(value)) return value;
+    } catch {
+      // Try the other service or leave the country unknown.
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  classes.add('vnw');
+  try {
+    country = await lookup('https://www.cloudflare.com/cdn-cgi/trace', async response => {
+      const entry = (await response.text()).match(/^loc=([A-Z]{2})$/m);
+      return entry && entry[1];
+    });
+    if (!country) {
+      country = await lookup('https://api.country.is/', async response => (await response.json()).country);
+    }
+    if (country) {
+      try { sessionStorage.setItem('lbu_c', country); } catch {}
+      if (country === 'VN') showNotice();
+    }
+  } finally {
+    classes.remove('vnw');
+  }
+})();
+</script>
 <title>Rope Cut Garden: Puzzle Game | LBUtilities Games</title>
 <meta name="description" content="Cut the right rope, drop the seed in its pot and watch your garden bloom.">
 <link rel="canonical" href="https://thanhpikachu-design.github.io/games/rope-cut-garden/">
 <link rel="alternate" hreflang="en" href="https://thanhpikachu-design.github.io/games/rope-cut-garden/">
-<link rel="alternate" hreflang="vi" href="https://thanhpikachu-design.github.io/vi/games/rope-cut-garden/">
 <link rel="alternate" hreflang="x-default" href="https://thanhpikachu-design.github.io/games/rope-cut-garden/">
 <meta name="google-adsense-account" content="ca-pub-8011591735458610">
 <meta name="theme-color" content="#000000">
@@ -23,17 +82,25 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/bvp-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.1f6dfa5f.css">
+<link rel="stylesheet" href="/assets/site.0bab53e7.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Rope Cut Garden", "description": "Cut the right rope, drop the seed in its pot and watch your garden bloom.", "image": "https://thanhpikachu-design.github.io/assets/img/rope-cut-garden/cover.jpg", "url": "https://thanhpikachu-design.github.io/games/rope-cut-garden/", "applicationCategory": "Game", "genre": "Puzzle", "operatingSystem": "Android, Web browser", "gamePlatform": ["Android", "Web browser"], "inLanguage": "en", "publisher": {"@type": "Organization", "name": "LBUtilities"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap bar">
 <a class="brand" href="/"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="5" y="26" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="26" width="17" height="17" rx="5" fill="#ffc531"/></svg><span>LBUtilities <b>Games</b></span></a>
-<nav class="nav" aria-label="Site"><a href="/#games">Games</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a></nav>
-<a class="lang" href="/vi/games/rope-cut-garden/" lang="vi" hreflang="vi">Tiếng Việt</a>
+<nav class="nav" aria-label="Site"><a href="/#games" class="novn">Games</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a></nav>
+<a class="lang" href="/vi/" lang="vi" hreflang="vi">Tiếng Việt</a>
 </div></header>
 <main id="main">
+<section class="hero vnonly"><div class="wrap">
+<h1 lang="vi">Game thử nghiệm</h1>
+<p class="h1b" lang="vi">Chúng tôi không phát hành game tại Việt Nam</p>
+<p class="lead" lang="vi">Các game của chúng tôi là bản thử nghiệm, làm cho người chơi ở ngoài Việt Nam. Chúng tôi không phát hành game tại Việt Nam, nên trang không hiển thị game và đường dẫn tới game cho khách dùng tiếng Việt hoặc truy cập từ Việt Nam. Nếu bạn đang ở Việt Nam, xin đừng chơi các game này. Ai vẫn tự tìm cách vào chơi từ Việt Nam là tự mình quyết định và tự chịu trách nhiệm.</p>
+<p class="lead" lang="en">The games on this site are test builds for players outside Vietnam. We do not publish games in Vietnam, so the games and the links to them are not shown to visitors there. If you are in Vietnam, please do not play them. Anyone who reaches a game from Vietnam anyway does so on their own initiative and at their own responsibility.</p>
+<p class="vn-go"><a class="btn line" href="/vi/terms/#vietnam" lang="vi">Xem điều khoản</a></p>
+</div></section>
+<div class="novn">
 <div class="g-top">
 <img class="show-bg" src="/assets/img/rope-cut-garden/bg.webp" width="160" height="78" alt="" aria-hidden="true">
 <div class="wrap">
@@ -73,20 +140,22 @@
 </div></section>
 <section class="sec tight"><div class="wrap">
 <div class="sec-head"><h2>More puzzle games</h2></div>
-<ul class="tiles"><li class="tile"><img src="/assets/img/sand-bus-beach/icon.webp" width="68" height="68" alt="Sand Bus Beach icon" loading="lazy" decoding="async">
-<div><h3>Sand Bus Beach</h3><p>Send out buses, fill them with sand of their color and empty 900 pictures.</p><p class="links"><a href="/games/sand-bus-beach/">About the game</a></p></div></li><li class="tile"><img src="/assets/img/yarn-sort-scarf/icon.webp" width="68" height="68" alt="Yarn Sort Scarf icon" loading="lazy" decoding="async">
-<div><h3>Yarn Sort Scarf</h3><p>Untangle wool, sort yarn by color and knit your scarf. 900 cozy puzzles.</p><p class="links"><a href="/games/yarn-sort-scarf/">About the game</a></p></div></li><li class="tile"><img src="/assets/img/arrow-cove/icon.webp" width="68" height="68" alt="Arrow Cove icon" loading="lazy" decoding="async">
+<ul class="tiles"><li class="tile novn"><img src="/assets/img/sand-bus-beach/icon.webp" width="68" height="68" alt="Sand Bus Beach icon" loading="lazy" decoding="async">
+<div><h3>Sand Bus Beach</h3><p>Send out buses, fill them with sand of their color and empty 900 pictures.</p><p class="links"><a href="/games/sand-bus-beach/">About the game</a></p></div></li><li class="tile novn"><img src="/assets/img/yarn-sort-scarf/icon.webp" width="68" height="68" alt="Yarn Sort Scarf icon" loading="lazy" decoding="async">
+<div><h3>Yarn Sort Scarf</h3><p>Untangle wool, sort yarn by color and knit your scarf. 900 cozy puzzles.</p><p class="links"><a href="/games/yarn-sort-scarf/">About the game</a></p></div></li><li class="tile novn"><img src="/assets/img/arrow-cove/icon.webp" width="68" height="68" alt="Arrow Cove icon" loading="lazy" decoding="async">
 <div><h3>Arrow Cove</h3><p>Slide arrows out in the right order. Play 14,406 levels without a timer.</p><p class="links"><a href="/games/arrow-cove/">About the game</a></p></div></li></ul>
 </div></section>
+</div>
 </main>
 <footer class="foot"><div class="wrap">
 <div class="foot-in">
 <div><a class="brand" href="/"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="5" y="26" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="26" width="17" height="17" rx="5" fill="#ffc531"/></svg><span>LBUtilities <b>Games</b></span></a><p>LBUtilities Games is a small independent studio that makes free puzzle games for Android and the web.</p></div>
 <div><h2>Site</h2><ul>
-<li><a href="/#games">Games</a></li>
+<li class="novn"><a href="/#games">Games</a></li>
 <li><a href="/about/">About</a></li>
 <li><a href="/contact/">Contact</a></li>
 <li><a href="/privacy/">Privacy</a></li>
+<li><a href="/terms/">Terms</a></li>
 </ul></div>
 <div><h2>Contact</h2><ul>
 <li><a href="mailto:thanhnm0001@gmail.com">thanhnm0001@gmail.com</a></li>

@@ -22,6 +22,8 @@ Chạy tay từng bước:
 ```powershell
 python StudioWebsite\_src\build.py --refresh room-sort-cat --check --links
 node StudioWebsite\_src\check_pages.cjs          # cần máy chủ thử: python -m http.server 8191 --directory StudioWebsite
+node StudioWebsite\_src\check_pages.cjs vn
+node StudioWebsite\_src\check_vn.cjs
 python StudioWebsite\_src\build.py --verify      # sau khi đẩy
 ```
 
@@ -45,7 +47,8 @@ Sửa `_src/games.json`. Mỗi game một mục, thứ tự trong tệp là th�
 | `dir` | Thư mục game trong `Android App`, hoặc `gh:chủ/kho` nếu mã nằm ở máy khác (Yarn Sort Scarf). |
 | `site`, `web` | Trang riêng và bản chơi web. Chỉ hiện khi địa chỉ trả 200 ở lần `--check` gần nhất. |
 | `playgama` | Trang game trên Playgama. Playgama đổi địa chỉ khi game vào danh mục chính thức, lúc đó sửa lại ở đây. |
-| `noVi` | `true`: không hiện ở trang tiếng Việt (game nhóm Đỏ theo luật dữ liệu Việt Nam, như Caro Nhà Mình). |
+| `noVi` | `true`: ẩn tại Việt Nam và trên bản tiếng Việt, kể cả khi đặt `"vn": "show"`. Dùng cho nhóm Đỏ, như Caro Nhà Mình. |
+| `vn` | Game mặc định ẩn với khách Việt Nam. Đặt `"vn": "show"` khi game được phát hành tại Việt Nam. Tiện ích mặc định hiện, đặt `"vn": "hide"` nếu cần ẩn. |
 
 **Đầu trang chủ là lưới toàn bộ game** (chủ máy yêu cầu 25/12/2026): thấy hết mọi game ngay màn đầu, bấm game nào thì trang chạy xuống đúng game đó.
 Lưới tự lấy mọi game `featured`, không phải sửa tay. Nút "Games" ở thanh trên đưa về lại lưới.
@@ -65,6 +68,12 @@ Muốn hiện thì đổi `tier` thành `more`.
 - Chữ của trang (tiếng Anh, tiếng Việt, trang Giới thiệu, Liên hệ, Quyền riêng tư): `_src/site_copy.py`.
 - Giao diện: `_src/style.css`. Nền đen, chữ trắng đậm, mỗi game một màn, theo kiểu trang chủ voodoo.io.
 - Không sửa tay các tệp HTML: lần dựng sau sẽ ghi đè.
+
+Trang tiếng Việt chỉ có thông báo, điều khoản và các tiện ích trong thời gian chưa phát hành game tại Việt Nam.
+Trang tiếng Anh cũng ẩn phần game và các nút Playgama khi nhận diện được tiếng Việt, múi giờ Việt Nam
+hoặc địa chỉ IP tại Việt Nam. Trình duyệt thử Cloudflare trước rồi country.is, mỗi dịch vụ tối đa 1,5 giây.
+Nếu cả hai lần tra đều không có kết quả và thiết lập máy không nhận diện được Việt Nam, trang hiện danh mục quốc tế.
+`check_vn.cjs` kiểm tra các trường hợp đó. Để xem thông báo trên máy chủ thử, mở `http://127.0.0.1:8191/?vn=1`.
 
 ## Google AdSense
 

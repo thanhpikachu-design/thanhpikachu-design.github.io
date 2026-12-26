@@ -39,8 +39,105 @@ LANGS = ("en", "vi")
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 PLAY = "https://play.google.com/store/apps/details?id="
 ADS_LIVE = (SRC / "ADSENSE_LIVE").exists()   # create this empty file once AdSense has approved the site
-GENERATED_DIRS = ("games", "vi", "about", "contact", "privacy")
+GENERATED_DIRS = ("games", "vi", "about", "contact", "privacy", "terms")
 e = html.escape
+
+# ------------------------------------------------------------------------------------------------ Vietnam
+# The studio holds no licence yet to offer games in Vietnam (owner, 26/12/2026). So a visitor who reads Vietnamese
+# or connects from Vietnam is not shown the games or any link to them: one notice and a disclaimer instead.
+#   games.json   "vn": "show"  on a game that is published in Vietnam: it is shown there again.
+#                "vn": "hide"  on an app that must stay away from Vietnam too (apps that use location).
+#   Default: games are hidden in Vietnam, apps are shown.
+# English pages decide in the browser (script below). Vietnamese pages are built without the hidden games.
+VN_NONE = True      # set in render(): no featured game may be shown in Vietnam
+
+
+def in_vn(g):
+    """True when this game or app may be shown to visitors in Vietnam."""
+    return not g.get("noVi") and g.get("vn", "show" if g.get("tier") == "app" else "hide") == "show"
+
+
+def nv(g, lang):
+    return "" if lang == "vi" or in_vn(g) else " novn"
+
+
+# Runs before first paint. Known Vietnamese settings take precedence over the country result.
+# Keep game links out of view while looking up the connection and cache a valid answer per tab.
+# On localhost the check is off, so the whole site can be previewed from Vietnam: ?vn=1 shows the Vietnam view,
+# ?vn=auto runs the real check (used by _src/check_vn.cjs).
+VN_GATE = r"""<script>
+(async function () {
+  const classes = document.documentElement.classList;
+  function showNotice() {
+    classes.add('vn');
+    const removeGames = () => document.querySelectorAll('.novn').forEach(node => node.remove());
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', removeGames, { once: true });
+    } else {
+      removeGames();
+    }
+  }
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    const preview = new URLSearchParams(location.search).get('vn');
+    if (preview === '1') return showNotice();
+    if (preview !== 'auto') return;
+  }
+  const languages = [...(navigator.languages || []), navigator.language || ''];
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  if (languages.some(language => /^vi(?:-|$)/i.test(language)) || /^Asia\/(Ho_Chi_Minh|Saigon)$/.test(timezone)) {
+    return showNotice();
+  }
+  const isCountry = value => typeof value === 'string' && /^[A-Z]{2}$/.test(value) && value !== 'XX';
+  let country;
+  try { country = sessionStorage.getItem('lbu_c'); } catch {}
+  if (country === 'VN') return showNotice();
+  if (isCountry(country)) return;
+
+  async function lookup(url, readCountry) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 1500);
+    try {
+      const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) return;
+      const value = await readCountry(response);
+      if (isCountry(value)) return value;
+    } catch {
+      // Try the other service or leave the country unknown.
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  classes.add('vnw');
+  try {
+    country = await lookup('https://www.cloudflare.com/cdn-cgi/trace', async response => {
+      const entry = (await response.text()).match(/^loc=([A-Z]{2})$/m);
+      return entry && entry[1];
+    });
+    if (!country) {
+      country = await lookup('https://api.country.is/', async response => (await response.json()).country);
+    }
+    if (country) {
+      try { sessionStorage.setItem('lbu_c', country); } catch {}
+      if (country === 'VN') showNotice();
+    }
+  } finally {
+    classes.remove('vnw');
+  }
+})();
+</script>
+"""
+
+
+def vn_hero(lang):
+    """What a visitor in Vietnam gets in place of the games."""
+    v = C.T["vi"]
+    en = "" if lang == "vi" else f'\n<p class="lead" lang="en">{e(tie(C.T["en"]["vn_p"]))}</p>'
+    return f"""<section class="hero vnonly"><div class="wrap">
+<h1 lang="vi">{e(v['vn_h1'])}</h1>
+<p class="h1b" lang="vi">{e(v['vn_sub'])}</p>
+<p class="lead" lang="vi">{e(tie(v['vn_p']))}</p>{en}
+<p class="vn-go"><a class="btn line" href="/vi/terms/#vietnam" lang="vi">{e(v['vn_terms'])}</a></p>
+</div></section>"""
 
 
 def say(*a):
@@ -401,32 +498,43 @@ def describe(full):
 
 
 # ------------------------------------------------------------------------------------------------ page shell
-def shell(lang, path, title, desc, body, *, css, share=None, current="", jsonld=None):
+def shell(lang, path, title, desc, body, *, css, share=None, current="", jsonld=None, alt=True, bar=True):
+    """alt: the same page exists in the other language. bar: put the Vietnam notice under the header
+    (pages that carry the big notice themselves pass bar=False)."""
     t = C.T[lang]
     r = root(lang)
     other = "vi" if lang == "en" else "en"
     url = {lg: C.ORIGIN + root(lg) + path for lg in LANGS}
     share = C.ORIGIN + (share or "/assets/share.jpg")
     here = ' aria-current="page"'
+    # Where no game may be shown in Vietnam, the Games entry goes too: left out of Vietnamese pages, removed by the gate on English ones.
+    games_cls = ' class="novn"' if VN_NONE and lang == "en" else ""
     nav = "".join(
-        f'<a href="{href}"{here if key == current else ""}>{e(t["nav_" + key])}</a>'
+        f'<a href="{href}"{games_cls if key == "games" else ""}{here if key == current else ""}>{e(t["nav_" + key])}</a>'
         for key, href in (("games", f"{r}#games"), ("about", f"{r}about/"), ("contact", f"{r}contact/"),
-                          ("privacy", f"{r}privacy/")))
+                          ("privacy", f"{r}privacy/"))
+        if not (key == "games" and VN_NONE and lang == "vi"))
+    foot_games = "" if VN_NONE and lang == "vi" else f'<li{games_cls}><a href="{r}#games">{e(t["nav_games"])}</a></li>\n'
+    hreflang = "".join(f'<link rel="alternate" hreflang="{lg}" href="{url[lg]}">\n' for lg in LANGS if alt or lg == lang)
+    v = C.T["vi"]
+    vnbar = ""
+    if bar:
+        en_line = "" if lang == "vi" else f' <span lang="en">{e(t["vn_bar"])}</span>'
+        vnbar = (f'<p class="vnbar vnonly"><span lang="vi">{e(v["vn_bar"])}</span>{en_line} '
+                 f'<a href="/vi/terms/#vietnam" lang="vi">{e(v["vn_terms"])}</a></p>\n')
     ads = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={C.ADSENSE_CLIENT}" '
            'crossorigin="anonymous"></script>\n') if ADS_LIVE else ""
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n' if jsonld else ""
     brand = f'{LOGO}<span>{C.BRAND} <b>{C.BRAND_TAIL}</b></span>'
     return f"""<!doctype html>
-<html lang="{lang}">
+<html lang="{lang}"{' class="vn"' if lang == 'vi' else ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)}</title>
+{VN_GATE if lang == 'en' else ''}<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url[lang]}">
-<link rel="alternate" hreflang="en" href="{url['en']}">
-<link rel="alternate" hreflang="vi" href="{url['vi']}">
-<link rel="alternate" hreflang="x-default" href="{url['en']}">
+{hreflang}<link rel="alternate" hreflang="x-default" href="{url['en'] if alt or lang == 'en' else url[lang]}">
 <meta name="google-adsense-account" content="{C.ADSENSE_CLIENT}">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -448,19 +556,19 @@ def shell(lang, path, title, desc, body, *, css, share=None, current="", jsonld=
 <header class="top"><div class="wrap bar">
 <a class="brand" href="{r}">{brand}</a>
 <nav class="nav" aria-label="{e(t['foot_site'])}">{nav}</nav>
-<a class="lang" href="{root(other)}{path}" lang="{other}" hreflang="{other}">{e(t['other_lang'])}</a>
+<a class="lang" href="{root(other)}{path if alt else ''}" lang="{other}" hreflang="{other}">{e(t['other_lang'])}</a>
 </div></header>
-<main id="main">
+{vnbar}<main id="main">
 {body}
 </main>
 <footer class="foot"><div class="wrap">
 <div class="foot-in">
 <div><a class="brand" href="{r}">{brand}</a><p>{e(t['foot_about'])}</p></div>
 <div><h2>{e(t['foot_site'])}</h2><ul>
-<li><a href="{r}#games">{e(t['nav_games'])}</a></li>
-<li><a href="{r}about/">{e(t['nav_about'])}</a></li>
+{foot_games}<li><a href="{r}about/">{e(t['nav_about'])}</a></li>
 <li><a href="{r}contact/">{e(t['nav_contact'])}</a></li>
 <li><a href="{r}privacy/">{e(t['nav_privacy'])}</a></li>
+<li><a href="{r}terms/">{e(t['nav_terms'])}</a></li>
 </ul></div>
 <div><h2>{e(t['foot_contact'])}</h2><ul>
 <li><a href="mailto:{C.EMAIL}">{C.EMAIL}</a></li>
@@ -509,7 +617,7 @@ def show(g, t, lang):
     elif g["shots"]:
         phone = (f'<img class="show-phone" src="{img(slug, g["shots"][0])}" width="540" height="960" '
                  f'alt="{e(t["shot_alt"].format(name=name, n=1))}" loading="lazy" decoding="async">')
-    return f"""<section class="show" id="{slug}" aria-labelledby="t-{slug}">
+    return f"""<section class="show{nv(g, lang)}" id="{slug}" aria-labelledby="t-{slug}">
 <img class="show-bg" src="{img(slug, 'bg.webp')}" width="160" height="78" alt="" aria-hidden="true" loading="lazy" decoding="async">
 <div class="wrap show-in">
 <div>
@@ -538,14 +646,16 @@ def tile(g, t, lang, link_page=False):
             links.append(f'<a href="{e(g["play"])}" target="_blank" rel="noopener">{e(t["play_store"])}</a>')
         if g["site_ok"]:
             links.append(f'<a href="{e(g["site"])}">{e(t["g_site"])}</a>')
-    return f"""<li class="tile"><img src="{img(g['slug'], 'icon.webp')}" width="68" height="68" alt="{e(t['icon_alt'].format(name=name))}" loading="lazy" decoding="async">
+    return f"""<li class="tile{nv(g, lang)}"><img src="{img(g['slug'], 'icon.webp')}" width="68" height="68" alt="{e(t['icon_alt'].format(name=name))}" loading="lazy" decoding="async">
 <div><h3>{e(name)}</h3><p>{e(g['t'][lang]['short'])}</p><p class="links">{''.join(links)}</p></div></li>"""
 
 
 def home(lang, games, apps, css):
     t = C.T[lang]
     r = root(lang)
-    shown = [g for g in games if not (lang == "vi" and g.get("noVi"))]
+    # Vietnamese pages are built without the games that may not be shown in Vietnam; English pages mark them for the gate.
+    shown = [g for g in games if lang == "en" or in_vn(g)]
+    apps = [a for a in apps if lang == "en" or in_vn(a)]
     feat = [g for g in shown if g["tier"] == "featured"]
     more = [g for g in shown if g["tier"] == "more"]
     levels = sum(g.get("levels", 0) for g in feat) // 1000 * 1000
@@ -554,7 +664,7 @@ def home(lang, games, apps, css):
     def short(g):
         words = names(g, lang)[0].split(" ")
         return " ".join(words[:-2] + [NBSP.join(words[-2:])]) if len(words) > 2 else " ".join(words)
-    wall = "".join(f'<li><a href="#{g["slug"]}"><img src="{img(g["slug"], "icon.webp")}" width="256" height="256" alt="" decoding="async">'
+    wall = "".join(f'<li{nv(g, lang) and " class=novn"}><a href="#{g["slug"]}"><img src="{img(g["slug"], "icon.webp")}" width="256" height="256" alt="" decoding="async">'
                    f'<b>{e(short(g))}</b></a></li>' for g in feat)
     why = "".join(f'<li><span class="n">{i:02d}</span><h3>{e(h)}</h3><p>{e(p)}</p></li>'
                   for i, (h, p) in enumerate(t["why"], 1))
@@ -567,13 +677,15 @@ def home(lang, games, apps, css):
     apps_html = ""
     if apps:
         items = "".join(
-            f'<li><a href="{e(a["play"])}" target="_blank" rel="noopener"><img src="{img(a["slug"], "icon.webp")}" width="60" height="60" alt="" loading="lazy" decoding="async">'
+            f'<li{nv(a, lang) and " class=novn"}><a href="{e(a["play"])}" target="_blank" rel="noopener"><img src="{img(a["slug"], "icon.webp")}" width="60" height="60" alt="" loading="lazy" decoding="async">'
             f'<b>{e(names(a, lang)[0])}</b><small>{e(names(a, lang)[1])}</small></a></li>' for a in apps)
         apps_html = f"""<section class="sec tight"><div class="wrap">
 <div class="sec-head"><h2>{e(t['apps_h2'])}</h2><p>{e(t['apps_p'])}</p></div>
 <ul class="apps">{items}<li><a class="all" href="{C.PLAY_DEV}" target="_blank" rel="noopener">{ICON_NEXT}<b>{e(t['apps_all'])}</b></a></li></ul>
 </div></section>"""
-    body = f"""<section class="hero" id="games"><div class="wrap">
+    # Everything that presents the games. Where no game may be shown in Vietnam the whole block goes:
+    # not built into the Vietnamese page, taken out by the gate on the English one.
+    games_block = f"""<section class="hero" id="games"><div class="wrap">
 <h1>{e(t['hero_h1'])}</h1>
 <p class="h1b">{e(t['hero_sub'].format(n=len(feat)))}</p>
 <ul class="wall">{wall}</ul>
@@ -592,7 +704,13 @@ def home(lang, games, apps, css):
 <div class="sec-head"><h2>{e(t['why_h2'])}</h2><p>{e(t['why_p'])}</p></div>
 <ul class="why">{why}</ul>
 </div></section>
-{more_html}
+{more_html}"""
+    notice = ""
+    if VN_NONE:
+        notice = vn_hero(lang)
+        games_block = "" if lang == "vi" else f'<div class="novn">\n{games_block}\n</div>'
+    body = f"""{notice}
+{games_block}
 {apps_html}
 <section class="sec hello"><div class="wrap">
 <h2>{e(t['hello_h2'])}</h2>
@@ -602,7 +720,9 @@ def home(lang, games, apps, css):
     ld = {"@context": "https://schema.org", "@type": "Organization", "name": f"{C.BRAND} {C.BRAND_TAIL}",
           "url": C.ORIGIN + "/", "logo": C.ORIGIN + "/assets/icon-512.png", "email": C.EMAIL,
           "sameAs": [C.PLAY_DEV, C.YOUTUBE]}
-    return shell(lang, "", t["home_title"], t["home_desc"], body, css=css, current="games", jsonld=ld)
+    bare = VN_NONE and lang == "vi"        # the Vietnamese home page has no game on it: it is not titled as a games page
+    return shell(lang, "", t["vn_title"] if bare else t["home_title"], t["vn_desc"] if bare else t["home_desc"], body,
+                 css=css, current="" if bare else "games", jsonld=ld, bar=not VN_NONE)
 
 
 def game_page(lang, g, games, css):
@@ -638,7 +758,7 @@ def game_page(lang, g, games, css):
     if g["policy"]:
         fine.append(f'<a href="{e(g["policy"])}">{e(t["g_policy"])}</a>')
     others = [x for x in games if x["tier"] == "featured" and x["slug"] != g["slug"]
-              and not (lang == "vi" and x.get("noVi"))]
+              and (lang == "en" or in_vn(x))]
     at = [x["slug"] for x in games if x["tier"] == "featured"].index(g["slug"])
     others = (others[at:] + others[:at])[:3]
     art = (f'<div class="g-art"><img src="{img(g["slug"], "cover.webp")}" width="1024" height="500" '
@@ -684,8 +804,11 @@ def game_page(lang, g, games, css):
           "inLanguage": lang, "publisher": {"@type": "Organization", "name": C.BRAND},
           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
     title = f"{txt['title']} | {C.BRAND} {C.BRAND_TAIL}"
+    hidden = not in_vn(g)                  # not shown in Vietnam: the gate swaps the whole page for the notice
+    if hidden and lang == "en":
+        body = f'{vn_hero(lang)}\n<div class="novn">\n{body}\n</div>'
     return shell(lang, f"games/{g['slug']}/", title, txt["short"], body, css=css,
-                 share=img(g["slug"], "cover.jpg"), jsonld=ld)
+                 share=img(g["slug"], "cover.jpg"), jsonld=ld, alt=not hidden, bar=not hidden)
 
 
 def text_page(lang, key, css):
@@ -696,8 +819,8 @@ def text_page(lang, key, css):
     out = []
     for b in blocks:
         kind = b[0]
-        if kind == "h2":
-            out.append(f"<h2>{e(b[1])}</h2>")
+        if kind == "h2":            # ("h2", text) or ("h2", text, id) for a heading other pages link to
+            out.append(f'<h2 id="{b[2]}">{e(b[1])}</h2>' if len(b) > 2 else f"<h2>{e(b[1])}</h2>")
         elif kind == "p":
             out.append(f"<p>{tie_html(b[1].format(**fill))}</p>")
         elif kind == "p_noads":
@@ -735,7 +858,9 @@ def not_found(css):
 
 
 def render(cfg):
+    global VN_NONE
     games, apps = load_games(cfg)
+    VN_NONE = not any(in_vn(g) for g in games)
     assets = ROOT / "assets"
     assets.mkdir(exist_ok=True)
     style = (SRC / "style.css").read_text(encoding="utf-8")
@@ -751,7 +876,7 @@ def render(cfg):
         base = "vi/" if lang == "vi" else ""
         pages[base + "index.html"] = home(lang, games, apps, css)
         for g in games:
-            if g["tier"] == "featured" and not (lang == "vi" and g.get("noVi")):
+            if g["tier"] == "featured" and (lang == "en" or in_vn(g)):
                 pages[f"{base}games/{g['slug']}/index.html"] = game_page(lang, g, games, css)
         for key in C.PAGES:
             pages[f"{base}{key}/index.html"] = text_page(lang, key, css)

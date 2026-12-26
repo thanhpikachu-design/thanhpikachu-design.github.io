@@ -6,6 +6,9 @@
 //
 //   node _src/check_pages.cjs                      checks http://127.0.0.1:8191 (python -m http.server 8191 in this folder)
 //   node _src/check_pages.cjs https://thanhpikachu-design.github.io  shots=C:/somewhere
+//   node _src/check_pages.cjs vn                   the same, as a visitor in Vietnam sees the site (notice in place of the games)
+// The browser is set up as a visitor abroad (English, New York, country lookup answers US), so the result does not
+// depend on where this machine is. With vn it is set up as a visitor in Vietnam.
 //
 // Playwright is taken from a game project that already has it (ArrowPuzzle/web, FlapwingRally, ZoPop, CaroNhaMinh).
 const fs = require('fs');
@@ -23,6 +26,9 @@ const args = process.argv.slice(2);
 const base = (args.find(a => a.startsWith('http')) || 'http://127.0.0.1:8191').replace(/\/$/, '');
 const shotsArg = args.find(a => a.startsWith('shots='));
 const shots = shotsArg ? shotsArg.slice(6) : path.join(require('os').tmpdir(), 'studio-site-shots');
+const vn = args.includes('vn');
+const who = vn ? { locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' } : { locale: 'en-US', timezoneId: 'America/New_York' };
+const local = /\/\/(localhost|127\.0\.0\.1)/.test(base);        // on localhost the gate is off unless the address asks for it
 const widths = [360, 390, 768, 1024, 1280];
 const shotWidths = [390, 1280];
 
@@ -73,10 +79,13 @@ const measure = () => {
   const browser = await chromium.launch();
   let bad = 0, layouts = 0;
   for (const width of widths) {
-    const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 800 : 900 }, deviceScaleFactor: 1 });
+    const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 800 : 900 }, deviceScaleFactor: 1, ...who });
+    await ctx.route('https://www.cloudflare.com/cdn-cgi/trace', r => r.fulfill({ contentType: 'text/plain', headers: { 'access-control-allow-origin': '*' }, body: `loc=${vn ? 'VN' : 'US'}\n` }));
     const page = await ctx.newPage();
     for (const p of pages) {
-      await page.goto(base + p, { waitUntil: 'load' });
+      const response = await page.goto(base + p + (local ? '?vn=auto' : ''), { waitUntil: 'load' });
+      if (!response.ok()) throw new Error(`${p}: HTTP ${response.status()}`);
+      await page.waitForFunction(() => !document.documentElement.classList.contains('vnw'));
       await page.evaluate(async () => {
         for (const im of document.images) im.loading = 'eager';
         await Promise.all([...document.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
@@ -87,7 +96,7 @@ const measure = () => {
       layouts++;
       for (const kind of Object.keys(res)) for (const line of [...new Set(res[kind])]) { bad++; console.log(`${kind.padEnd(8)} ${String(width).padStart(4)}px ${p}  ${line}`); }
       if (shotWidths.includes(width)) {
-        const name = (p === '/' ? 'home' : p.replace(/^\/|\/$/g, '').replace(/\//g, '_')) + `_${width}.png`;
+        const name = (p === '/' ? 'home' : p.replace(/^\/|\/$/g, '').replace(/\//g, '_')) + `${vn ? '_vn' : ''}_${width}.png`;
         await page.screenshot({ path: path.join(shots, name), fullPage: true });
       }
     }

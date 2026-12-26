@@ -5,7 +5,8 @@
     "stage: dev = not on Google Play yet, closed = closed testing is live (the Play link is shown, outsiders see 404 until public), public = live for everyone. A Play link that answers 200 is shown as public whatever stage says.",
     "dir: folder in the Android App workspace, or gh:owner/repo for a game whose code is on another machine.",
     "site / web: shown only when the address answers 200 at the last --check.",
-    "noVi: true hides the game on the Vietnamese pages (Vietnam data-law red group)."
+    "noVi: true hides the game on the Vietnamese pages (Vietnam data-law red group).",
+    "vn: visitors who read Vietnamese or connect from Vietnam see no game, only a notice (no licence to offer games there yet). Put \"vn\": \"show\" on a game once it is published in Vietnam. Apps are shown there unless they say \"vn\": \"hide\" (apps that send location off the device)."
   ],
   "games": [
     {

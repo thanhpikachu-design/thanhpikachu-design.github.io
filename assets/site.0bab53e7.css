@@ -200,7 +200,7 @@ ul{margin:0;padding:0}
 }
 
 /* ---------- text pages ---------- */
-.page{padding:70px 0 96px}
+.page{padding-top:70px;padding-bottom:96px}
 .page h1{font-size:clamp(40px,6vw,72px);margin-bottom:18px}
 .page .lede{font-size:clamp(18px,1.9vw,21px);color:var(--ink2);max-width:780px}
 .page .prose{margin-top:30px}
@@ -226,6 +226,20 @@ ul{margin:0;padding:0}
 .foot li a:hover{color:#fff}
 .legal{margin:40px 0 0;font-size:13.5px;color:var(--ink3)}
 @media (max-width:760px){.foot-in{grid-template-columns:1fr 1fr}.foot-in>div:first-child{grid-column:1/-1}}
+
+/* ---------- Vietnam: the games are not shown there (see VN_GATE in build.py) ---------- */
+.vnonly{display:none}
+.vn .vnonly{display:block}
+.vn .novn{display:none!important}
+.vnw .novn{visibility:hidden}
+.vnbar{margin:0;padding:12px 20px;text-align:center;font:600 14.5px/1.5 var(--head);background:#17171c;border-bottom:1px solid var(--line);color:var(--ink2)}
+.vnbar span[lang=vi]{color:#fff}
+.vnbar a{margin-left:6px;white-space:nowrap}
+.hero.vnonly{padding:84px 0 76px}
+.hero.vnonly .lead{max-width:43em}
+.hero.vnonly .lead+.lead{margin-top:16px;color:var(--ink3)}
+.vn-go{margin:32px 0 0}
+@media (max-width:600px){.hero.vnonly{padding:48px 0 50px}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 

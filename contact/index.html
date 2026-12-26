@@ -3,6 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(async function () {
+  const classes = document.documentElement.classList;
+  function showNotice() {
+    classes.add('vn');
+    const removeGames = () => document.querySelectorAll('.novn').forEach(node => node.remove());
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', removeGames, { once: true });
+    } else {
+      removeGames();
+    }
+  }
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    const preview = new URLSearchParams(location.search).get('vn');
+    if (preview === '1') return showNotice();
+    if (preview !== 'auto') return;
+  }
+  const languages = [...(navigator.languages || []), navigator.language || ''];
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  if (languages.some(language => /^vi(?:-|$)/i.test(language)) || /^Asia\/(Ho_Chi_Minh|Saigon)$/.test(timezone)) {
+    return showNotice();
+  }
+  const isCountry = value => typeof value === 'string' && /^[A-Z]{2}$/.test(value) && value !== 'XX';
+  let country;
+  try { country = sessionStorage.getItem('lbu_c'); } catch {}
+  if (country === 'VN') return showNotice();
+  if (isCountry(country)) return;
+
+  async function lookup(url, readCountry) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 1500);
+    try {
+      const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) return;
+      const value = await readCountry(response);
+      if (isCountry(value)) return value;
+    } catch {
+      // Try the other service or leave the country unknown.
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  classes.add('vnw');
+  try {
+    country = await lookup('https://www.cloudflare.com/cdn-cgi/trace', async response => {
+      const entry = (await response.text()).match(/^loc=([A-Z]{2})$/m);
+      return entry && entry[1];
+    });
+    if (!country) {
+      country = await lookup('https://api.country.is/', async response => (await response.json()).country);
+    }
+    if (country) {
+      try { sessionStorage.setItem('lbu_c', country); } catch {}
+      if (country === 'VN') showNotice();
+    }
+  } finally {
+    classes.remove('vnw');
+  }
+})();
+</script>
 <title>Contact | LBUtilities Games</title>
 <meta name="description" content="How to reach LBUtilities Games about a bug, an idea, a privacy request or a partnership.">
 <link rel="canonical" href="https://thanhpikachu-design.github.io/contact/">
@@ -23,15 +83,16 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/bvp-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.1f6dfa5f.css">
+<link rel="stylesheet" href="/assets/site.0bab53e7.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap bar">
 <a class="brand" href="/"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="5" y="26" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="26" width="17" height="17" rx="5" fill="#ffc531"/></svg><span>LBUtilities <b>Games</b></span></a>
-<nav class="nav" aria-label="Site"><a href="/#games">Games</a><a href="/about/">About</a><a href="/contact/" aria-current="page">Contact</a><a href="/privacy/">Privacy</a></nav>
+<nav class="nav" aria-label="Site"><a href="/#games" class="novn">Games</a><a href="/about/">About</a><a href="/contact/" aria-current="page">Contact</a><a href="/privacy/">Privacy</a></nav>
 <a class="lang" href="/vi/contact/" lang="vi" hreflang="vi">Tiếng Việt</a>
 </div></header>
+<p class="vnbar vnonly"><span lang="vi">Game thử nghiệm. Chúng tôi không phát hành game tại Việt Nam.</span> <span lang="en">Test games. We do not publish games in Vietnam.</span> <a href="/vi/terms/#vietnam" lang="vi">Xem điều khoản</a></p>
 <main id="main">
 <div class="wrap page">
 <h1>Contact</h1>
@@ -55,10 +116,11 @@
 <div class="foot-in">
 <div><a class="brand" href="/"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="5" y="26" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="26" width="17" height="17" rx="5" fill="#ffc531"/></svg><span>LBUtilities <b>Games</b></span></a><p>LBUtilities Games is a small independent studio that makes free puzzle games for Android and the web.</p></div>
 <div><h2>Site</h2><ul>
-<li><a href="/#games">Games</a></li>
+<li class="novn"><a href="/#games">Games</a></li>
 <li><a href="/about/">About</a></li>
 <li><a href="/contact/">Contact</a></li>
 <li><a href="/privacy/">Privacy</a></li>
+<li><a href="/terms/">Terms</a></li>
 </ul></div>
 <div><h2>Contact</h2><ul>
 <li><a href="mailto:thanhnm0001@gmail.com">thanhnm0001@gmail.com</a></li>
