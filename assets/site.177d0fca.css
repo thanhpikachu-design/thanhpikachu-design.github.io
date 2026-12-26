@@ -227,18 +227,19 @@ ul{margin:0;padding:0}
 .legal{margin:40px 0 0;font-size:13.5px;color:var(--ink3)}
 @media (max-width:760px){.foot-in{grid-template-columns:1fr 1fr}.foot-in>div:first-child{grid-column:1/-1}}
 
-/* ---------- Vietnam: the games are not shown there (see VN_GATE in build.py) ---------- */
+/* ---------- Vietnam notice and English catalogue ---------- */
 .vnonly{display:none}
 .vn .vnonly{display:block}
-.vn .novn{display:none!important}
-.vnw .novn{visibility:hidden}
+.vn:not(.vn-en) .novn,.vn .vn-restricted{display:none!important}
+.vn:not(.vn-en) .vn-catalogue,.vn.vn-en .vn-default{display:none}
+.vnw :is(.novn,.vn-restricted){visibility:hidden}
+.btns:empty,.links:empty{display:none}
 .vnbar{margin:0;padding:12px 20px;text-align:center;font:600 14.5px/1.5 var(--head);background:#17171c;border-bottom:1px solid var(--line);color:var(--ink2)}
-.vnbar span[lang=vi]{color:#fff}
 .vnbar a{margin-left:6px;white-space:nowrap}
 .hero.vnonly{padding:84px 0 76px}
 .hero.vnonly .lead{max-width:43em}
 .hero.vnonly .lead+.lead{margin-top:16px;color:var(--ink3)}
-.vn-go{margin:32px 0 0}
+.vn-go{margin:32px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 @media (max-width:600px){.hero.vnonly{padding:48px 0 50px}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

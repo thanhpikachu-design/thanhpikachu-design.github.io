@@ -6,9 +6,19 @@
 <script>
 (async function () {
   const classes = document.documentElement.classList;
+  const params = new URLSearchParams(location.search);
+  let english = params.get('view') === 'en' || params.get('lbadmin') === '1';
+  let country;
+  try {
+    if (english) sessionStorage.setItem('lbu_view', 'en');
+    english = sessionStorage.getItem('lbu_view') === 'en';
+    country = sessionStorage.getItem('lbu_c');
+  } catch {}
   function showNotice() {
     classes.add('vn');
-    const removeGames = () => document.querySelectorAll('.novn').forEach(node => node.remove());
+    if (english) classes.add('vn-en');
+    const selectors = english ? '.vn-restricted' : '.novn, .vn-restricted';
+    const removeGames = () => document.querySelectorAll(selectors).forEach(node => node.remove());
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', removeGames, { once: true });
     } else {
@@ -16,18 +26,11 @@
     }
   }
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-    const preview = new URLSearchParams(location.search).get('vn');
+    const preview = params.get('vn');
     if (preview === '1') return showNotice();
-    if (preview !== 'auto') return;
-  }
-  const languages = [...(navigator.languages || []), navigator.language || ''];
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-  if (languages.some(language => /^vi(?:-|$)/i.test(language)) || /^Asia\/(Ho_Chi_Minh|Saigon)$/.test(timezone)) {
-    return showNotice();
+    if (preview !== 'auto' && !english) return;
   }
   const isCountry = value => typeof value === 'string' && /^[A-Z]{2}$/.test(value) && value !== 'XX';
-  let country;
-  try { country = sessionStorage.getItem('lbu_c'); } catch {}
   if (country === 'VN') return showNotice();
   if (isCountry(country)) return;
 
@@ -56,8 +59,9 @@
     }
     if (country) {
       try { sessionStorage.setItem('lbu_c', country); } catch {}
-      if (country === 'VN') showNotice();
     }
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (country === 'VN' || (!country && /^Asia\/(Ho_Chi_Minh|Saigon)$/.test(timezone))) showNotice();
   } finally {
     classes.remove('vnw');
   }
@@ -83,7 +87,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/bvp-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.0bab53e7.css">
+<link rel="stylesheet" href="/assets/site.177d0fca.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -92,7 +96,7 @@
 <nav class="nav" aria-label="Site"><a href="/#games" class="novn">Games</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/" aria-current="page">Privacy</a></nav>
 <a class="lang" href="/vi/privacy/" lang="vi" hreflang="vi">Tiếng Việt</a>
 </div></header>
-<p class="vnbar vnonly"><span lang="vi">Game thử nghiệm. Chúng tôi không phát hành game tại Việt Nam.</span> <span lang="en">Test games. We do not publish games in Vietnam.</span> <a href="/vi/terms/#vietnam" lang="vi">Xem điều khoản</a></p>
+<p class="vnbar vnonly">Test games. We do not publish games in Vietnam. <a href="/terms/#vietnam">View terms</a></p>
 <main id="main">
 <div class="wrap page">
 <h1>Privacy policy</h1>
@@ -103,7 +107,7 @@
 <h2>What this policy covers</h2>
 <p>It covers the pages of this website: the home page, the game pages and the About, Contact and Privacy pages. Each game and app has its own privacy policy, because each one stores different things. You will find the link on the page of that game.</p>
 <h2>What we collect on this website</h2>
-<ul><li>We do not ask for your name, email address or any other personal details. The site has no accounts, no forms and no comments.</li><li>The pages themselves do not set cookies and do not run analytics.</li><li>To decide which games to show, the English pages check your browser language and time zone. If needed, your browser connects to Cloudflare or country.is to look up your country from your IP address. We keep only the country code in your browser tab for the session.</li><li>The site is hosted by GitHub Pages. Like every web host, GitHub receives technical data when a page is requested, such as the IP address and the browser type, and keeps it in its logs. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</li><li>If you write to us by email, we use your address and your message only to answer you.</li></ul>
+<ul><li>We do not ask for your name, email address or any other personal details. The site has no accounts, no forms and no comments.</li><li>The pages themselves do not set cookies and do not run analytics.</li><li>The English pages use Cloudflare or country.is to look up your country from your IP address. If neither returns a country, the pages check your browser's time zone. Your country code and English catalogue preference are stored in the browser tab for the session.</li><li>The site is hosted by GitHub Pages. Like every web host, GitHub receives technical data when a page is requested, such as the IP address and the browser type, and keeps it in its logs. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</li><li>If you write to us by email, we use your address and your message only to answer you.</li></ul>
 <h2>Advertising</h2>
 <p>This website and the web versions of our games may show ads from Google AdSense. When ads are shown:</p>
 <ul><li>Third-party vendors, including Google, use cookies to serve ads based on your earlier visits to this website or to other websites.</li><li>Google’s use of advertising cookies lets Google and its partners serve ads to you based on your visits to this site and to other sites on the Internet.</li><li>You can turn off personalized advertising in <a href="https://www.google.com/settings/ads" rel="noopener">Google Ads Settings</a>. You can also opt out of personalized ads from other vendors at <a href="https://www.aboutads.info/choices/" rel="noopener">aboutads.info</a>.</li><li>Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for their consent by a Google message before any personalized ad is shown.</li><li>How Google uses information from sites that use its services is explained in <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Google’s Privacy &amp; Terms pages</a>.</li></ul>

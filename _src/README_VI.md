@@ -23,6 +23,7 @@ Chạy tay từng bước:
 python StudioWebsite\_src\build.py --refresh room-sort-cat --check --links
 node StudioWebsite\_src\check_pages.cjs          # cần máy chủ thử: python -m http.server 8191 --directory StudioWebsite
 node StudioWebsite\_src\check_pages.cjs vn
+node StudioWebsite\_src\check_pages.cjs vn catalogue
 node StudioWebsite\_src\check_vn.cjs
 python StudioWebsite\_src\build.py --verify      # sau khi đẩy
 ```
@@ -69,11 +70,15 @@ Muốn hiện thì đổi `tier` thành `more`.
 - Giao diện: `_src/style.css`. Nền đen, chữ trắng đậm, mỗi game một màn, theo kiểu trang chủ voodoo.io.
 - Không sửa tay các tệp HTML: lần dựng sau sẽ ghi đè.
 
-Trang tiếng Việt chỉ có thông báo, điều khoản và các tiện ích trong thời gian chưa phát hành game tại Việt Nam.
-Trang tiếng Anh cũng ẩn phần game và các nút Playgama khi nhận diện được tiếng Việt, múi giờ Việt Nam
-hoặc địa chỉ IP tại Việt Nam. Trình duyệt thử Cloudflare trước rồi country.is, mỗi dịch vụ tối đa 1,5 giây.
-Nếu cả hai lần tra đều không có kết quả và thiết lập máy không nhận diện được Việt Nam, trang hiện danh mục quốc tế.
-`check_vn.cjs` kiểm tra các trường hợp đó. Để xem thông báo trên máy chủ thử, mở `http://127.0.0.1:8191/?vn=1`.
+Trang tiếng Việt dẫn đến danh mục qua nút **English**. Khách tại Việt Nam thấy thông báo mặc định
+và có thể chọn **Browse in English** hoặc mở `https://thanhpikachu-design.github.io/?lbadmin=1`
+để xem giới thiệu game. Lựa chọn được giữ trong thẻ đang mở. Trang ẩn Playgama cùng các liên kết
+chơi và tải game chưa phát hành tại Việt Nam.
+
+Trang xác định quốc gia theo địa chỉ IP, dùng Cloudflare trước rồi country.is, mỗi dịch vụ tối đa
+1,5 giây. Nếu cả hai lần tra đều không có kết quả, trang dùng múi giờ Việt Nam làm dấu hiệu dự phòng.
+Ngôn ngữ điện thoại không ảnh hưởng tới kết quả. `check_vn.cjs` kiểm tra các trường hợp đó.
+Để xem thông báo trên máy chủ thử, mở `http://127.0.0.1:8191/?vn=1`.
 
 ## Google AdSense
 

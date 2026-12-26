@@ -88,10 +88,11 @@ T = {
         "nav_terms": "Terms",
         # Shown only to visitors in Vietnam (see VN_GATE in build.py), next to the Vietnamese sentence.
         "vn_bar": "Test games. We do not publish games in Vietnam.",
-        "vn_p": "The games on this site are test builds for players outside Vietnam. We do not publish games in "
-                "Vietnam, so the games and the links to them are not shown to visitors there. If you are in Vietnam, "
-                "please do not play them. Anyone who reaches a game from Vietnam anyway does so on their own "
-                "initiative and at their own responsibility.",
+        "vn_p": "The games on this site are test builds for players outside Vietnam. Choose English to browse the "
+                "catalogue. Play and download links are unavailable in Vietnam.",
+        "vn_terms": "View terms",
+        "vn_browse": "Browse in English",
+        "g_facts": "Game details",
     },
     "vi": {
         "lang_name": "Tiếng Việt",
@@ -159,16 +160,15 @@ T = {
         "foot_legal": "© 2026 LBUtilities. Google Play là nhãn hiệu của Google LLC.",
         "nf_title": "Không tìm thấy trang", "nf_p": "Trang này không tồn tại hoặc đã được chuyển đi.", "nf_btn": "Về trang chủ",
         "nav_terms": "Điều khoản",
-        # Khách dùng tiếng Việt hoặc vào từ Việt Nam chỉ thấy mấy dòng này thay cho game (chủ máy yêu cầu 26/12/2026).
+        # Bản tiếng Việt giới thiệu chính sách phát hành và dẫn sang danh mục tiếng Anh.
         "vn_title": "LBUtilities Games: game thử nghiệm, không phát hành tại Việt Nam",
         "vn_desc": "Game thử nghiệm. Chúng tôi không phát hành game tại Việt Nam.",
         "vn_h1": "Game thử nghiệm",
         "vn_sub": "Chúng tôi không phát hành game tại Việt Nam",
         "vn_bar": "Game thử nghiệm. Chúng tôi không phát hành game tại Việt Nam.",
-        "vn_p": "Các game của chúng tôi là bản thử nghiệm, làm cho người chơi ở ngoài Việt Nam. Chúng tôi không phát hành "
-                "game tại Việt Nam, nên trang không hiển thị game và đường dẫn tới game cho khách dùng tiếng Việt hoặc "
-                "truy cập từ Việt Nam. Nếu bạn đang ở Việt Nam, xin đừng chơi các game này. Ai vẫn tự tìm cách vào chơi "
-                "từ Việt Nam là tự mình quyết định và tự chịu trách nhiệm.",
+        "vn_p": "Các game này là bản thử nghiệm cho người chơi ở ngoài Việt Nam. Bấm English để xem danh mục. "
+                "Ở Việt Nam, các liên kết chơi và tải game được ẩn. Ai tự truy cập game từ Việt Nam chịu trách nhiệm "
+                "về quyết định đó.",
         "vn_terms": "Xem điều khoản",
     },
 }
@@ -309,9 +309,9 @@ PAGES = {
                        "We do not ask for your name, email address or any other personal details. The site has no "
                        "accounts, no forms and no comments.",
                        "The pages themselves do not set cookies and do not run analytics.",
-                       "To decide which games to show, the English pages check your browser language and time zone. "
-                       "If needed, your browser connects to Cloudflare or country.is to look up your country from "
-                       "your IP address. We keep only the country code in your browser tab for the session.",
+                       "The English pages use Cloudflare or country.is to look up your country from your IP address. "
+                       "If neither returns a country, the pages check your browser's time zone. Your country code "
+                       "and English catalogue preference are stored in the browser tab for the session.",
                        'The site is hosted by GitHub Pages. Like every web host, GitHub receives technical data when a '
                        'page is requested, such as the IP address and the browser type, and keeps it in its logs. '
                        'See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" '
@@ -364,9 +364,9 @@ PAGES = {
                        "Chúng tôi không hỏi tên, email hay thông tin cá nhân nào của bạn. Website không có tài khoản, "
                        "không có biểu mẫu, không có phần bình luận.",
                        "Bản thân các trang không đặt cookie và không chạy công cụ đo lường.",
-                       "Để quyết định game nào được hiển thị, các trang tiếng Anh kiểm tra ngôn ngữ và múi giờ của trình duyệt. "
-                       "Khi cần, trình duyệt kết nối với Cloudflare hoặc country.is để tra quốc gia từ địa chỉ IP của bạn. "
-                       "Chúng tôi chỉ giữ mã quốc gia trong thẻ trình duyệt trong phiên hiện tại.",
+                       "Các trang tiếng Anh dùng Cloudflare hoặc country.is để tra quốc gia từ địa chỉ IP. Nếu cả hai "
+                       "dịch vụ không trả kết quả, trang dùng múi giờ của trình duyệt. Mã quốc gia và lựa chọn xem "
+                       "danh mục tiếng Anh được lưu trong thẻ trình duyệt trong phiên hiện tại.",
                        'Website được lưu trữ trên GitHub Pages. Như mọi dịch vụ lưu trữ web, GitHub nhận dữ liệu kỹ thuật '
                        'khi một trang được mở, ví dụ địa chỉ IP và loại trình duyệt, và ghi vào nhật ký của họ. '
                        'Xem <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" '
@@ -418,8 +418,8 @@ PAGES = {
                    ("p", "Our games are test builds made for players outside Vietnam. We do not publish or offer games "
                          "to players in Vietnam."),
                    ("ul", [
-                       "This website does not show its games, or any link to them, to visitors whose browser is set to "
-                       "Vietnamese or whose connection comes from Vietnam.",
+                       "Visitors in Vietnam see a notice by default. They can choose English to browse game "
+                       "descriptions. Play and download links remain hidden for games unavailable in Vietnam.",
                        "If you are in Vietnam, please do not play these games.",
                        "Anyone who chooses to access a game from Vietnam is responsible for that choice. "
                        "To the extent the law allows, we accept no liability for such use.",
@@ -455,8 +455,8 @@ PAGES = {
                    ("p", "Game của chúng tôi là bản thử nghiệm, làm cho người chơi ở ngoài Việt Nam. Chúng tôi không phát hành "
                          "và không cung cấp game cho người chơi tại Việt Nam."),
                    ("ul", [
-                       "Website không hiển thị game và đường dẫn tới game cho khách có trình duyệt đặt tiếng Việt hoặc "
-                       "truy cập từ Việt Nam.",
+                       "Khách truy cập từ Việt Nam thấy thông báo mặc định. Khách có thể chọn English để xem giới thiệu "
+                       "game. Trang vẫn ẩn các liên kết chơi và tải game chưa phát hành tại Việt Nam.",
                        "Nếu bạn đang ở Việt Nam, xin đừng chơi các game này.",
                        "Người tự truy cập game từ Việt Nam chịu trách nhiệm về quyết định đó. Trong phạm vi pháp luật cho phép, "
                        "chúng tôi không chịu trách nhiệm về việc sử dụng đó.",

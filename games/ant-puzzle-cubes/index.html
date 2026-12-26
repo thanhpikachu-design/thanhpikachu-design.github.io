@@ -6,9 +6,19 @@
 <script>
 (async function () {
   const classes = document.documentElement.classList;
+  const params = new URLSearchParams(location.search);
+  let english = params.get('view') === 'en' || params.get('lbadmin') === '1';
+  let country;
+  try {
+    if (english) sessionStorage.setItem('lbu_view', 'en');
+    english = sessionStorage.getItem('lbu_view') === 'en';
+    country = sessionStorage.getItem('lbu_c');
+  } catch {}
   function showNotice() {
     classes.add('vn');
-    const removeGames = () => document.querySelectorAll('.novn').forEach(node => node.remove());
+    if (english) classes.add('vn-en');
+    const selectors = english ? '.vn-restricted' : '.novn, .vn-restricted';
+    const removeGames = () => document.querySelectorAll(selectors).forEach(node => node.remove());
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', removeGames, { once: true });
     } else {
@@ -16,18 +26,11 @@
     }
   }
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-    const preview = new URLSearchParams(location.search).get('vn');
+    const preview = params.get('vn');
     if (preview === '1') return showNotice();
-    if (preview !== 'auto') return;
-  }
-  const languages = [...(navigator.languages || []), navigator.language || ''];
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-  if (languages.some(language => /^vi(?:-|$)/i.test(language)) || /^Asia\/(Ho_Chi_Minh|Saigon)$/.test(timezone)) {
-    return showNotice();
+    if (preview !== 'auto' && !english) return;
   }
   const isCountry = value => typeof value === 'string' && /^[A-Z]{2}$/.test(value) && value !== 'XX';
-  let country;
-  try { country = sessionStorage.getItem('lbu_c'); } catch {}
   if (country === 'VN') return showNotice();
   if (isCountry(country)) return;
 
@@ -56,8 +59,9 @@
     }
     if (country) {
       try { sessionStorage.setItem('lbu_c', country); } catch {}
-      if (country === 'VN') showNotice();
     }
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (country === 'VN' || (!country && /^Asia\/(Ho_Chi_Minh|Saigon)$/.test(timezone))) showNotice();
   } finally {
     classes.remove('vnw');
   }
@@ -82,7 +86,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/bvp-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.0bab53e7.css">
+<link rel="stylesheet" href="/assets/site.177d0fca.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Ant Puzzle Cubes", "description": "Send tiny ants to carry color cubes away and clear the picture. 4,800 levels", "image": "https://thanhpikachu-design.github.io/assets/img/ant-puzzle-cubes/cover.jpg", "url": "https://thanhpikachu-design.github.io/games/ant-puzzle-cubes/", "applicationCategory": "Game", "genre": "Puzzle", "operatingSystem": "Android, Web browser", "gamePlatform": ["Android", "Web browser"], "inLanguage": "en", "publisher": {"@type": "Organization", "name": "LBUtilities"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 </head>
 <body>
@@ -92,13 +96,14 @@
 <nav class="nav" aria-label="Site"><a href="/#games" class="novn">Games</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a></nav>
 <a class="lang" href="/vi/" lang="vi" hreflang="vi">Tiếng Việt</a>
 </div></header>
+<p class="vnbar vnonly vn-catalogue">Test games. We do not publish games in Vietnam. <a href="/terms/#vietnam">View terms</a></p>
 <main id="main">
-<section class="hero vnonly"><div class="wrap">
+<section class="hero vnonly vn-default"><div class="wrap">
 <h1 lang="vi">Game thử nghiệm</h1>
 <p class="h1b" lang="vi">Chúng tôi không phát hành game tại Việt Nam</p>
-<p class="lead" lang="vi">Các game của chúng tôi là bản thử nghiệm, làm cho người chơi ở ngoài Việt Nam. Chúng tôi không phát hành game tại Việt Nam, nên trang không hiển thị game và đường dẫn tới game cho khách dùng tiếng Việt hoặc truy cập từ Việt Nam. Nếu bạn đang ở Việt Nam, xin đừng chơi các game này. Ai vẫn tự tìm cách vào chơi từ Việt Nam là tự mình quyết định và tự chịu trách nhiệm.</p>
-<p class="lead" lang="en">The games on this site are test builds for players outside Vietnam. We do not publish games in Vietnam, so the games and the links to them are not shown to visitors there. If you are in Vietnam, please do not play them. Anyone who reaches a game from Vietnam anyway does so on their own initiative and at their own responsibility.</p>
-<p class="vn-go"><a class="btn line" href="/vi/terms/#vietnam" lang="vi">Xem điều khoản</a></p>
+<p class="lead" lang="vi">Các game này là bản thử nghiệm cho người chơi ở ngoài Việt Nam. Bấm English để xem danh mục. Ở Việt Nam, các liên kết chơi và tải game được ẩn. Ai tự truy cập game từ Việt Nam chịu trách nhiệm về quyết định đó.</p>
+<p class="lead" lang="en">The games on this site are test builds for players outside Vietnam. Choose English to browse the catalogue. Play and download links are unavailable in Vietnam.</p>
+<p class="vn-go"><a class="btn play" href="/games/ant-puzzle-cubes/?view=en" lang="en">Browse in English</a><a class="btn line" href="/vi/terms/#vietnam" lang="vi">Xem điều khoản</a></p>
 </div></section>
 <div class="novn">
 <div class="g-top">
@@ -112,7 +117,7 @@
 <div><h1>Ant Puzzle Cubes</h1><p class="kind">Color Sort</p></div></div>
 <p class="tag">Send tiny ants to carry color cubes away and clear the picture. 4,800 levels</p>
 <ul class="chips"><li class="chip closed">In closed testing</li><li class="chip">4,800 levels</li></ul>
-<div class="btns"><a class="btn play" href="https://thanhpikachu-design.github.io/ant-puzzle-cubes-privacy/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Play in browser</a><a class="btn store" href="https://play.google.com/store/apps/details?id=com.thanhdesign.colonyjoy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.6v16.8c0 .5.5.8 1 .5l9-8.9zM15.2 13.2l2.7 2.7-10 5.7zM15.2 10.8 7.9 2.4l10 5.7zM16.5 12l2.9-2.9 2 1.2c.8.4.8 1.5 0 1.9l-2 1.2z"/></svg>Google Play</a><a class="btn line" href="https://playgama.ai/play/vyhqoclenqymbs" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Playgama</a></div>
+<div class="btns"><a class="btn play vn-restricted" href="https://thanhpikachu-design.github.io/ant-puzzle-cubes-privacy/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Play in browser</a><a class="btn store vn-restricted" href="https://play.google.com/store/apps/details?id=com.thanhdesign.colonyjoy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.6v16.8c0 .5.5.8 1 .5l9-8.9zM15.2 13.2l2.7 2.7-10 5.7zM15.2 10.8 7.9 2.4l10 5.7zM16.5 12l2.9-2.9 2 1.2c.8.4.8 1.5 0 1.9l-2 1.2z"/></svg>Google Play</a><a class="btn line vn-restricted" href="https://playgama.ai/play/vyhqoclenqymbs" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Playgama</a></div>
 </div>
 </section>
 </div>
@@ -133,9 +138,9 @@
 <ul><li>A daily picture and a daily gift.</li><li>A day streak that forgives one missed day a week.</li><li>Reminders only if you switch them on.</li></ul>
 <p>Plays offline. No account needed. Your levels and coins stay on your device.</p>
 </div>
-<aside class="side"><h2>Where to play</h2>
+<aside class="side"><h2 class="vn-restricted">Where to play</h2><h2 class="vnonly vn-catalogue">Game details</h2>
 <dl class="facts"><dt>Platforms</dt><dd>Android, web browser</dd><dt>Price</dt><dd>Free</dd><dt>Levels</dt><dd>4,800</dd><dt>Status</dt><dd>In closed testing</dd><dt>Made by</dt><dd>LBUtilities</dd></dl>
-<a class="btn play" href="https://thanhpikachu-design.github.io/ant-puzzle-cubes-privacy/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Play in browser</a><a class="btn store" href="https://play.google.com/store/apps/details?id=com.thanhdesign.colonyjoy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.6v16.8c0 .5.5.8 1 .5l9-8.9zM15.2 13.2l2.7 2.7-10 5.7zM15.2 10.8 7.9 2.4l10 5.7zM16.5 12l2.9-2.9 2 1.2c.8.4.8 1.5 0 1.9l-2 1.2z"/></svg>Google Play</a><a class="btn line" href="https://thanhpikachu-design.github.io/ant-puzzle-cubes-privacy/">Official game page</a><a class="btn line" href="https://playgama.ai/play/vyhqoclenqymbs" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Playgama</a>
+<a class="btn play vn-restricted" href="https://thanhpikachu-design.github.io/ant-puzzle-cubes-privacy/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Play in browser</a><a class="btn store vn-restricted" href="https://play.google.com/store/apps/details?id=com.thanhdesign.colonyjoy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.6v16.8c0 .5.5.8 1 .5l9-8.9zM15.2 13.2l2.7 2.7-10 5.7zM15.2 10.8 7.9 2.4l10 5.7zM16.5 12l2.9-2.9 2 1.2c.8.4.8 1.5 0 1.9l-2 1.2z"/></svg>Google Play</a><a class="btn line vn-restricted" href="https://thanhpikachu-design.github.io/ant-puzzle-cubes-privacy/">Official game page</a><a class="btn line vn-restricted" href="https://playgama.ai/play/vyhqoclenqymbs" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Playgama</a>
 <p class="fine">This game is in closed testing. Its Google Play page opens to everyone once the public release is approved.</p><p class="fine"><a href="https://thanhpikachu-design.github.io/ant-puzzle-cubes-privacy/privacy/">Privacy policy of this game</a></p>
 </aside>
 </div></section>
