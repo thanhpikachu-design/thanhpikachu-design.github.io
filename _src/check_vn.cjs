@@ -153,7 +153,10 @@ const look = restrictedLinks => {
       fail(`${entry}: English catalogue or Vietnam link filtering failed: ${JSON.stringify(view)}`);
     }
     if (await catalogue.getByText('Caro Nhà Mình', { exact: true }).count()) fail('restricted game in the English catalogue');
-    await catalogue.locator('.show h2 a').first().click();
+    await Promise.all([
+      catalogue.waitForURL('**/games/**', { waitUntil: 'load' }),
+      catalogue.locator('.show h2 a').first().click(),
+    ]);
     await catalogue.locator('.g-hero').waitFor({ state: 'visible' });
     view = await catalogue.evaluate(look, restrictedLinks);
     if (!view.vn || !view.english || !view.sections || view.restricted || view.playgama) {
