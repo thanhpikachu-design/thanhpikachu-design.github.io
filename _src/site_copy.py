@@ -329,7 +329,8 @@ PAGES = {
                    ]),
                    ("p", "Two cookies whose names start with _ga keep a random number in your browser for up to 13 months, so "
                          "that a second visit is not counted as a new person. In the European Economic Area, the United Kingdom, "
-                         "Switzerland and Vietnam these cookies are not set, and Google only receives signals without them."),
+                         "Switzerland and Vietnam these cookies are not set, and Google only receives signals without them. "
+                         "In Vietnam we ask first, and count only after you agree."),
                    ("p", "We do not send your name, your email address or anything you type. We do not use these numbers for "
                          "ads, and we do not sell them. Google keeps the data for up to 14 months and processes it in several "
                          "countries, including the United States, under "
