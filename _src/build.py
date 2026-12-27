@@ -11,7 +11,7 @@
 
 Games, their order and their links are in _src/games.json. The words of the site are in _src/site_copy.py,
 the look is in _src/style.css. Never edit the generated HTML by hand: it is written again on every run.
-Files this script never touches: ads.txt, app-ads.txt, .well-known/, .nojekyll.
+Files this script never touches: ads.txt, app-ads.txt, dem.js, .well-known/, .nojekyll.
 """
 import argparse
 import datetime
@@ -564,6 +564,7 @@ def shell(lang, path, title, desc, body, *, css, share=None, current="", jsonld=
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/assets/fonts/bvp-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/{css}">
+<script defer src="/dem.js"></script>
 {ads}{ld}</head>
 <body>
 <a class="skip" href="#main">{e(t['skip'])}</a>
@@ -995,7 +996,7 @@ def verify_live(pages):
     for rel in sorted(pages):
         if rel != "404.html":
             same(rel)
-    for rel in ("ads.txt", "app-ads.txt", ".well-known/assetlinks.json"):
+    for rel in ("ads.txt", "app-ads.txt", "dem.js", ".well-known/assetlinks.json"):
         same(rel)
     say(f"live site: {bad} files differ from this folder" if bad else "live site matches this folder")
     return bad

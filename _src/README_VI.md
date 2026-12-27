@@ -93,9 +93,15 @@ Ngôn ngữ điện thoại không ảnh hưởng tới kết quả. `check_vn.c
   mọi trang sẽ nạp mã `adsbygoogle.js` (quảng cáo tự động), và câu "trang chưa có quảng cáo" trong chính sách
   quyền riêng tư tự bỏ đi. Nhớ bật thông báo đồng ý cho châu Âu trong AdSense trước.
 
+## Đếm lượt truy cập
+
+`dem.js` ở gốc kho là bộ đếm Google Analytics dùng chung cho mọi trang cùng tên miền, kể cả trang và bản web của từng game.
+Mã đo lường nằm ở dòng `const MA`. Để trống thì không đếm gì. Đổi điều gì được gửi đi thì sửa luôn mục "Counting visits" trong
+`site_copy.py` và chính sách của từng game đang dùng. Cách gắn và cách xem số: `DEM_TRUY_CAP_VI.md` trong skill android-app-factory.
+
 ## Không được đụng
 
-`ads.txt`, `app-ads.txt`, `.well-known/assetlinks.json` (liên kết ứng dụng của StreakNest), `.nojekyll`.
+`ads.txt`, `app-ads.txt`, `dem.js` (sửa tay, xem mục trên), `.well-known/assetlinks.json` (liên kết ứng dụng của StreakNest), `.nojekyll`.
 Script dựng trang không ghi vào các tệp này.
 
 ## Tên miền riêng

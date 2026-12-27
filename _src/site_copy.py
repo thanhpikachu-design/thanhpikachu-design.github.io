@@ -14,7 +14,7 @@ PHONE_SHOWN = "+852 5240 5972"
 YOUTUBE = "https://www.youtube.com/@StudioAppVN"
 PLAY_DEV = "https://play.google.com/store/apps/developer?id=LBUtilities"
 ADSENSE_CLIENT = "ca-pub-8011591735458610"
-UPDATED = {"en": "26 December 2026", "vi": "26 tháng 12 năm 2026"}
+UPDATED = {"en": "27 December 2026", "vi": "27 tháng 12 năm 2026"}
 
 T = {
     "en": {
@@ -308,7 +308,7 @@ PAGES = {
                    ("ul", [
                        "We do not ask for your name, email address or any other personal details. The site has no "
                        "accounts, no forms and no comments.",
-                       "The pages themselves do not set cookies and do not run analytics.",
+                       "We ask Google Analytics to count visits. The next section says what it receives.",
                        "The English pages use Cloudflare or country.is to look up your country from your IP address. "
                        "If neither returns a country, the pages check your browser's time zone. Your country code "
                        "and English catalogue preference are stored in the browser tab for the session.",
@@ -318,6 +318,25 @@ PAGES = {
                        'rel="noopener">GitHub privacy statement</a>.',
                        "If you write to us by email, we use your address and your message only to answer you.",
                    ]),
+                   ("h2", "Counting visits", "counting"),
+                   ("p", "Google Analytics tells us how many people visit, from which countries and through which links. "
+                         "Google receives:"),
+                   ("ul", [
+                       "the pages you open, how long you stay, how far you scroll and which links to other sites you press",
+                       "the address of the page that brought you here and the campaign tags in our own links",
+                       "your type of device, browser, screen and language, and an approximate location worked out from your IP address",
+                       "in our web games that use the same counter, the moment you start to play and how many game days you have finished",
+                   ]),
+                   ("p", "Two cookies whose names start with _ga keep a random number in your browser for up to 13 months, so "
+                         "that a second visit is not counted as a new person. In the European Economic Area, the United Kingdom, "
+                         "Switzerland and Vietnam these cookies are not set, and Google only receives signals without them."),
+                   ("p", "We do not send your name, your email address or anything you type. We do not use these numbers for "
+                         "ads, and we do not sell them. Google keeps the data for up to 14 months and processes it in several "
+                         "countries, including the United States, under "
+                         '<a href="https://policies.google.com/privacy" rel="noopener">its privacy policy</a>.'),
+                   ("p", 'To refuse, press <a data-dem href="?dem=0">Turn off counting in this browser</a>. Nothing is counted '
+                         'either when your browser sends Global Privacy Control or Do Not Track, or when it blocks Google '
+                         'Analytics. The site and the games work the same without it.'),
                    ("h2", "Advertising"),
                    ("p", "This website and the web versions of our games may show ads from Google AdSense. "
                          "When ads are shown:"),
@@ -363,7 +382,7 @@ PAGES = {
                    ("ul", [
                        "Chúng tôi không hỏi tên, email hay thông tin cá nhân nào của bạn. Website không có tài khoản, "
                        "không có biểu mẫu, không có phần bình luận.",
-                       "Bản thân các trang không đặt cookie và không chạy công cụ đo lường.",
+                       "Chúng tôi dùng Google Analytics để đếm lượt truy cập. Mục kế tiếp ghi rõ Google nhận những gì.",
                        "Các trang tiếng Anh dùng Cloudflare hoặc country.is để tra quốc gia từ địa chỉ IP. Nếu cả hai "
                        "dịch vụ không trả kết quả, trang dùng múi giờ của trình duyệt. Mã quốc gia và lựa chọn xem "
                        "danh mục tiếng Anh được lưu trong thẻ trình duyệt trong phiên hiện tại.",
@@ -373,6 +392,24 @@ PAGES = {
                        'rel="noopener">tuyên bố về quyền riêng tư của GitHub</a>.',
                        "Nếu bạn gửi email cho chúng tôi, địa chỉ và nội dung thư chỉ được dùng để trả lời bạn.",
                    ]),
+                   ("h2", "Đếm lượt truy cập", "counting"),
+                   ("p", "Google Analytics cho chúng tôi biết có bao nhiêu người ghé trang, từ nước nào và qua link nào. "
+                         "Google nhận:"),
+                   ("ul", [
+                       "các trang bạn mở, thời gian bạn ở lại, bạn kéo xuống tới đâu và những link sang trang khác mà bạn bấm",
+                       "địa chỉ của trang đã đưa bạn tới đây và nhãn chiến dịch trong link do chính chúng tôi đặt",
+                       "loại thiết bị, trình duyệt, cỡ màn hình, ngôn ngữ và vị trí gần đúng suy ra từ địa chỉ IP",
+                       "ở các game web có dùng chung bộ đếm này: lúc bạn bắt đầu chơi và số ngày trong game bạn đã chơi xong",
+                   ]),
+                   ("p", "Hai cookie có tên bắt đầu bằng _ga giữ một số ngẫu nhiên trong trình duyệt tối đa 13 tháng, để lần ghé "
+                         "sau không bị tính thành người mới. Ở Khu vực Kinh tế Châu Âu, Vương quốc Anh và Thụy Sĩ, hai cookie "
+                         "này không được đặt, Google chỉ nhận tín hiệu không kèm cookie."),
+                   ("p", "Chúng tôi không gửi tên, email hay chữ bạn gõ. Số liệu này không dùng cho quảng cáo và không đem bán. "
+                         "Google giữ dữ liệu tối đa 14 tháng và xử lý ở nhiều nước, trong đó có Hoa Kỳ, theo "
+                         '<a href="https://policies.google.com/privacy?hl=vi" rel="noopener">chính sách quyền riêng tư của Google</a>.'),
+                   ("p", 'Muốn từ chối, hãy bấm <a data-dem href="?dem=0">Tắt đếm trên trình duyệt này</a>. Trình duyệt bật Global '
+                         'Privacy Control hoặc Do Not Track, hoặc chặn Google Analytics, thì cũng không có gì được đếm. Trang và '
+                         'game vẫn chạy như thường.'),
                    ("h2", "Quảng cáo"),
                    ("p", "Website này và bản web của các game có thể hiển thị quảng cáo của Google AdSense. "
                          "Khi có quảng cáo:"),
