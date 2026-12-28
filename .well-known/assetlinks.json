@@ -14,5 +14,65 @@
         "71:61:5D:37:BA:D4:E1:81:F8:DE:E2:7F:67:D8:C4:5D:F1:E2:EA:32:36:4A:C0:9F:88:15:BD:26:A1:0D:04:46"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thanhdesign.busdepotjam",
+      "sha256_cert_fingerprints": [
+        "EA:E5:17:7C:30:7F:C5:E0:3A:72:69:17:1A:F8:98:9A:E6:41:9C:CA:DF:8B:96:33:32:2A:AA:24:EB:01:95:BA"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thanhdesign.sandbusbeach",
+      "sha256_cert_fingerprints": [
+        "F0:A4:80:95:A7:B5:43:2F:6B:D7:0D:A7:A5:74:CE:15:B6:2A:8B:34:A7:8A:81:E4:3E:1D:C0:66:C9:8A:70:D7"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thanhdesign.untieropedock",
+      "sha256_cert_fingerprints": [
+        "D8:B4:76:97:96:1A:5A:C6:FC:60:62:F2:E9:C7:D6:06:54:0A:CD:7B:FA:E3:01:03:C9:2E:1E:CB:2D:C4:DB:CB"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thanhdesign.towersmashcove",
+      "sha256_cert_fingerprints": [
+        "19:D4:8D:53:B1:45:1C:95:F4:AD:3A:F4:30:67:B8:76:2D:31:AE:F0:63:3C:B6:1E:0C:7F:01:89:A4:FB:C9:40"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thanhdesign.yarnsortscarf",
+      "sha256_cert_fingerprints": [
+        "A7:10:96:DC:02:24:07:B4:3A:A7:AD:D0:D1:AA:4C:FC:42:2D:6C:AB:E2:66:85:34:D4:D3:10:14:FB:A5:15:AC"
+      ]
+    }
   }
 ]

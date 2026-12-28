@@ -101,7 +101,7 @@ Mã đo lường nằm ở dòng `const MA`. Để trống thì không đếm g�
 
 ## Không được đụng
 
-`ads.txt`, `app-ads.txt`, `dem.js` (sửa tay, xem mục trên), `.well-known/assetlinks.json` (liên kết ứng dụng của StreakNest), `.nojekyll`.
+`ads.txt`, `app-ads.txt`, `dem.js` (sửa tay, xem mục trên), `.well-known/assetlinks.json` (xác nhận link web mở bằng app cho mọi game, sửa bằng `lien_ket_web.py --sua` của skill android-app-factory), `.nojekyll`.
 Script dựng trang không ghi vào các tệp này.
 
 ## Tên miền riêng
