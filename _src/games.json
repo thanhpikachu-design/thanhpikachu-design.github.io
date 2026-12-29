@@ -31,7 +31,7 @@
     },
     {
       "slug": "banh-mi-pho", "dir": "BanhMiPho", "store": "playstore",
-      "pkg": "com.thanhdesign.banhmipho", "tier": "featured", "stage": "dev",
+      "pkg": "com.thanhdesign.banhmipho", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/banh-mi-pho-privacy/",
       "web": "https://thanhpikachu-design.github.io/banh-mi-pho-privacy/play/",
       "accent": "#e2553d"
