@@ -10,6 +10,13 @@
   ],
   "games": [
     {
+      "slug": "sand-block-mill", "dir": "SandBlockMill", "store": "playstore",
+      "pkg": "com.thanhdesign.sandblockmill", "tier": "featured", "stage": "dev",
+      "site": "https://thanhpikachu-design.github.io/sand-block-mill-privacy/",
+      "web": "https://thanhpikachu-design.github.io/sand-block-mill-privacy/play/",
+      "levels": 900, "accent": "#d97828"
+    },
+    {
       "slug": "wool-dragon-lamb",
       "dir": "WoolDragonLamb",
       "store": "playstore",
