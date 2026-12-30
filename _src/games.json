@@ -11,7 +11,7 @@
   "games": [
     {
       "slug": "sand-block-mill", "dir": "SandBlockMill", "store": "playstore",
-      "pkg": "com.thanhdesign.sandblockmill", "tier": "featured", "stage": "dev",
+      "pkg": "com.thanhdesign.sandblockmill", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/sand-block-mill-privacy/",
       "web": "https://thanhpikachu-design.github.io/sand-block-mill-privacy/play/",
       "levels": 900, "accent": "#d97828"
