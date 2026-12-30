@@ -81,7 +81,7 @@ const measure = () => {
 
 (async () => {
   fs.mkdirSync(shots, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({channel: 'chrome'});
   let bad = 0, layouts = 0;
   for (const width of widths) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 700 ? 800 : 900 }, deviceScaleFactor: 1, ...who });

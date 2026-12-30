@@ -58,7 +58,7 @@ const look = restrictedLinks => {
 };
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({channel: 'chrome'});
   let bad = 0;
   const fail = (what) => { bad++; console.log('  FAIL ' + what); };
   for (const c of cases) {
