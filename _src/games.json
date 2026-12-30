@@ -53,7 +53,7 @@
     },
     {
       "slug": "bus-driver-tour", "dir": "BusDriverTour", "store": "playstore",
-      "pkg": "com.thanhdesign.busdrivertour", "tier": "featured", "stage": "dev",
+      "pkg": "com.thanhdesign.busdrivertour", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/bus-driver-tour-privacy/",
       "web": "https://thanhpikachu-design.github.io/bus-driver-tour-privacy/play/",
       "levels": 15, "accent": "#2d9f5d"
