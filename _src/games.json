@@ -45,6 +45,13 @@
       "accent": "#e0643c"
     },
     {
+      "slug": "bus-driver-alley", "dir": "BusDriverAlley", "store": "playstore",
+      "pkg": "com.thanhdesign.busdriveralley", "tier": "featured", "stage": "dev",
+      "site": "https://thanhpikachu-design.github.io/bus-driver-alley-privacy/",
+      "web": "https://thanhpikachu-design.github.io/bus-driver-alley-privacy/play/",
+      "levels": 50, "accent": "#e08a24"
+    },
+    {
       "slug": "bus-depot-jam", "dir": "BusDepotJam", "store": "playstore",
       "pkg": "com.thanhdesign.busdepotjam", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/bus-depot-jam-privacy/",
