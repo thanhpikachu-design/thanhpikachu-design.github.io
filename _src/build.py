@@ -673,6 +673,7 @@ def home(lang, games, apps, css):
     shown = [g for g in games if lang == "en" or in_vn(g)]
     apps = [a for a in apps if lang == "en" or in_vn(a)]
     feat = [g for g in shown if g["tier"] == "featured"]
+    playable = sum(g["stage"] != "dev" for g in feat)      # a game still being made is shown but not counted
     more = [g for g in shown if g["tier"] == "more"]
     levels = sum(g.get("levels", 0) for g in feat) // 1000 * 1000
 
@@ -702,7 +703,7 @@ def home(lang, games, apps, css):
     # The Vietnamese page omits the test games. The English page shows them in Vietnam after the language choice.
     games_block = f"""<section class="hero" id="games"><div class="wrap">
 <h1>{e(t['hero_h1'])}</h1>
-<p class="h1b">{e(t['hero_sub'].format(n=len(feat)))}</p>
+<p class="h1b">{e(t['hero_sub'].format(n=playable))}</p>
 <ul class="wall">{wall}</ul>
 <p class="lead">{e(t['hero_p'])}</p>
 </div>
@@ -713,7 +714,7 @@ def home(lang, games, apps, css):
 <div class="wrap"><p class="note{' vn-restricted' if VN_NONE else ''}">{t['note']}</p></div>
 <section class="sec"><div class="wrap about">
 <div><h2>{e(t['about_h2'])}</h2><p>{e(t['about_p'])}</p><a class="arrow" href="{r}about/">{e(t['learn'])}{ICON_NEXT}</a></div>
-<ul class="nums"><li><b>{len(feat)}</b><span>{e(t['stat_games'])}</span></li><li><b>{num(levels, lang)}+</b><span>{e(t['stat_levels'])}</span></li><li><b>{e(t['stat_langs_n'])}</b><span>{e(t['stat_langs'])}</span></li><li><b>{e(t['stat_off_n'])}</b><span>{e(t['stat_offline'])}</span></li></ul>
+<ul class="nums"><li><b>{playable}</b><span>{e(t['stat_games'])}</span></li><li><b>{num(levels, lang)}+</b><span>{e(t['stat_levels'])}</span></li><li><b>{e(t['stat_langs_n'])}</b><span>{e(t['stat_langs'])}</span></li><li><b>{e(t['stat_off_n'])}</b><span>{e(t['stat_offline'])}</span></li></ul>
 </div></section>
 <section class="sec tight"><div class="wrap">
 <div class="sec-head"><h2>{e(t['why_h2'])}</h2><p>{e(t['why_p'])}</p></div>

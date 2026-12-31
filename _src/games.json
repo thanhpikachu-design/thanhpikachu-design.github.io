@@ -156,6 +156,11 @@
       "levels": 0, "accent": "#e0a100"
     },
     {
+      "slug": "cannon-canyon", "dir": "CannonCanyon", "store": "playstore",
+      "pkg": "com.thanhdesign.cannoncanyon", "tier": "featured", "stage": "dev",
+      "site": "https://thanhpikachu-design.github.io/cannon-canyon-privacy/", "accent": "#c8742c"
+    },
+    {
       "slug": "flapwing-rally", "dir": "FlapwingRally", "store": "playstore",
       "pkg": "com.thanhdesign.flapwingrally", "tier": "more", "stage": "closed",
       "site": "", "web": "https://flapwing-rally.thanh-pikachu.workers.dev/"
