@@ -11,14 +11,14 @@
   "games": [
     {
       "slug": "clay-block-fit", "dir": "ClayBlockFit", "store": "playstore",
-      "pkg": "com.thanhdesign.clayblockfit", "tier": "featured", "stage": "dev",
+      "pkg": "com.clayblock.fit.puzzle", "tier": "featured", "stage": "dev",
       "site": "https://thanhpikachu-design.github.io/clay-block-fit-privacy/",
       "web": "https://thanhpikachu-design.github.io/clay-block-fit-privacy/play/",
       "levels": 960, "accent": "#e8785a"
     },
     {
       "slug": "color-mixing-lab", "dir": "ColorMixingLab", "store": "playstore",
-      "pkg": "com.thanhdesign.colormixinglab", "tier": "featured", "stage": "dev",
+      "pkg": "com.matchpaint.colormixing", "tier": "featured", "stage": "dev",
       "site": "https://thanhpikachu-design.github.io/color-mixing-lab-privacy/",
       "web": "https://thanhpikachu-design.github.io/color-mixing-lab-privacy/play/",
       "levels": 420, "accent": "#1d9a87"
@@ -178,7 +178,7 @@
     },
     {
       "slug": "cannon-canyon", "dir": "CannonCanyon", "store": "playstore",
-      "pkg": "com.thanhdesign.cannoncanyon", "tier": "featured", "stage": "dev",
+      "pkg": "com.cannoncanyon.demolition", "tier": "featured", "stage": "dev",
       "site": "https://thanhpikachu-design.github.io/cannon-canyon-privacy/", "accent": "#c8742c"
     },
     {
