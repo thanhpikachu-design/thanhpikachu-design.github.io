@@ -10,6 +10,13 @@
   ],
   "games": [
     {
+      "slug": "clay-block-fit", "dir": "ClayBlockFit", "store": "playstore",
+      "pkg": "com.thanhdesign.clayblockfit", "tier": "featured", "stage": "dev",
+      "site": "https://thanhpikachu-design.github.io/clay-block-fit-privacy/",
+      "web": "https://thanhpikachu-design.github.io/clay-block-fit-privacy/play/",
+      "levels": 960, "accent": "#e8785a", "vn": "show"
+    },
+    {
       "slug": "color-mixing-lab", "dir": "ColorMixingLab", "store": "playstore",
       "pkg": "com.thanhdesign.colormixinglab", "tier": "featured", "stage": "dev",
       "site": "https://thanhpikachu-design.github.io/color-mixing-lab-privacy/",

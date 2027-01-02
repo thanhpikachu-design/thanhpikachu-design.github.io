@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+(async function () {
+  const classes = document.documentElement.classList;
+  const params = new URLSearchParams(location.search);
+  let english = params.get('view') === 'en' || params.get('lbadmin') === '1';
+  let country;
+  try {
+    if (english) sessionStorage.setItem('lbu_view', 'en');
+    english = sessionStorage.getItem('lbu_view') === 'en';
+    country = sessionStorage.getItem('lbu_c');
+  } catch {}
+  function showNotice() {
+    classes.add('vn');
+    if (english) classes.add('vn-en');
+    const selectors = english ? '.vn-restricted' : '.novn, .vn-restricted';
+    const removeGames = () => document.querySelectorAll(selectors).forEach(node => node.remove());
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', removeGames, { once: true });
+    } else {
+      removeGames();
+    }
+  }
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    const preview = params.get('vn');
+    if (preview === '1') return showNotice();
+    if (preview !== 'auto' && !english) return;
+  }
+  const isCountry = value => typeof value === 'string' && /^[A-Z]{2}$/.test(value) && value !== 'XX';
+  if (country === 'VN') return showNotice();
+  if (isCountry(country)) return;
+
+  async function lookup(url, readCountry) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 1500);
+    try {
+      const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) return;
+      const value = await readCountry(response);
+      if (isCountry(value)) return value;
+    } catch {
+      // Try the other service or leave the country unknown.
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  classes.add('vnw');
+  try {
+    country = await lookup('https://www.cloudflare.com/cdn-cgi/trace', async response => {
+      const entry = (await response.text()).match(/^loc=([A-Z]{2})$/m);
+      return entry && entry[1];
+    });
+    if (!country) {
+      country = await lookup('https://api.country.is/', async response => (await response.json()).country);
+    }
+    if (country) {
+      try { sessionStorage.setItem('lbu_c', country); } catch {}
+    }
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (country === 'VN' || (!country && /^Asia\/(Ho_Chi_Minh|Saigon)$/.test(timezone))) showNotice();
+  } finally {
+    classes.remove('vnw');
+  }
+})();
+</script>
+<title>Clay Block Fit: Cut Puzzle | LBUtilities Games</title>
+<meta name="description" content="Snip adorable 3D clay pals into rainbow twins &amp; fit 960 wooden mold puzzles!">
+<link rel="canonical" href="https://thanhpikachu-design.github.io/games/clay-block-fit/">
+<link rel="alternate" hreflang="en" href="https://thanhpikachu-design.github.io/games/clay-block-fit/">
+<link rel="alternate" hreflang="vi" href="https://thanhpikachu-design.github.io/vi/games/clay-block-fit/">
+<link rel="alternate" hreflang="x-default" href="https://thanhpikachu-design.github.io/games/clay-block-fit/">
+<meta name="google-adsense-account" content="ca-pub-8011591735458610">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LBUtilities Games">
+<meta property="og:title" content="Clay Block Fit: Cut Puzzle | LBUtilities Games">
+<meta property="og:description" content="Snip adorable 3D clay pals into rainbow twins &amp; fit 960 wooden mold puzzles!">
+<meta property="og:url" content="https://thanhpikachu-design.github.io/games/clay-block-fit/">
+<meta property="og:image" content="https://thanhpikachu-design.github.io/assets/img/clay-block-fit/cover.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/bvp-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.177d0fca.css">
+<script defer src="/dem.js"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Clay Block Fit", "description": "Snip adorable 3D clay pals into rainbow twins & fit 960 wooden mold puzzles!", "image": "https://thanhpikachu-design.github.io/assets/img/clay-block-fit/cover.jpg", "url": "https://thanhpikachu-design.github.io/games/clay-block-fit/", "applicationCategory": "Game", "genre": "Puzzle", "operatingSystem": "Android, Web browser", "gamePlatform": ["Android", "Web browser"], "inLanguage": "en", "publisher": {"@type": "Organization", "name": "LBUtilities"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap bar">
+<a class="brand" href="/"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="5" y="26" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="26" width="17" height="17" rx="5" fill="#ffc531"/></svg><span>LBUtilities <b>Games</b></span></a>
+<nav class="nav" aria-label="Site"><a href="/#games">Games</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a></nav>
+<a class="lang" href="/vi/games/clay-block-fit/" lang="vi" hreflang="vi">Tiếng Việt</a>
+</div></header>
+<p class="vnbar vnonly">Test games. We do not publish games in Vietnam. <a href="/terms/#vietnam">View terms</a></p>
+<main id="main">
+<div class="g-top">
+<img class="show-bg" src="/assets/img/clay-block-fit/bg.webp" width="160" height="78" alt="" aria-hidden="true">
+<div class="wrap">
+<p class="crumbs"><a href="/">Home</a><span>›</span><a href="/#games">Games</a><span>›</span>Clay Block Fit</p>
+<section class="g-hero">
+<div class="g-art"><img src="/assets/img/clay-block-fit/cover.webp" width="1024" height="500" alt="Clay Block Fit: cover art" fetchpriority="high"></div>
+<div>
+<div class="g-id"><img src="/assets/img/clay-block-fit/icon.webp" width="88" height="88" alt="Clay Block Fit icon">
+<div><h1>Clay Block Fit</h1><p class="kind">Cut Puzzle</p></div></div>
+<p class="tag">Snip adorable 3D clay pals into rainbow twins &amp; fit 960 wooden mold puzzles!</p>
+<ul class="chips"><li class="chip dev">In development</li><li class="chip">960 levels</li></ul>
+<div class="btns"><a class="btn play" href="https://thanhpikachu-design.github.io/clay-block-fit-privacy/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Play in browser</a></div>
+</div>
+</section>
+</div>
+</div>
+<section class="sec tight"><div class="wrap"><div class="sec-head"><h2>Screenshots</h2></div><ul class="shots"><li><img src="/assets/img/clay-block-fit/shot-1.webp" width="540" height="960" alt="Clay Block Fit: screenshot 1" loading="lazy" decoding="async"></li><li><img src="/assets/img/clay-block-fit/shot-2.webp" width="540" height="960" alt="Clay Block Fit: screenshot 2" loading="lazy" decoding="async"></li><li><img src="/assets/img/clay-block-fit/shot-3.webp" width="540" height="960" alt="Clay Block Fit: screenshot 3" loading="lazy" decoding="async"></li><li><img src="/assets/img/clay-block-fit/shot-4.webp" width="540" height="960" alt="Clay Block Fit: screenshot 4" loading="lazy" decoding="async"></li></ul></div></section>
+<section class="sec tight"><div class="wrap cols">
+<div class="prose"><h2>About this game</h2>
+<p>Sculpt, snip, and fit adorable 3D polymer-clay block pals into cozy carved beechwood molds in Clay Block Fit: Cut Puzzle!</p>
+<p>Welcome to Pip&#x27;s Sunny Pottery Studio! A playful crowd of googly-eyed modeling-clay characters just tumbled onto the workbench — some too chubby to squeeze into the mold. Tap the Scissors to snip a big clay pal cleanly along a glowing seam and reveal a 5-layer rainbow cross-section plus two giggling twins!</p>
+<h3>What makes clay block fit special</h3>
+<ul><li>960 Hand-Calibrated Levels Across 3 Modes: 600 Clay Fit puzzles, 300 Tub Rescue puzzles (fit enough distinct clay pals while bouncing decoys into the spring Bouncy Clay Tub), and 60 rotating Daily Sculpt brain teasers.</li><li>Clever Mechanics That Evolve Every Chapter: Scissors Cut, Cracked Stone Tiles, Color Pins, Uncuttable Glazed Clay, Golden Groove Seams, and Key &amp; Wooden Locks.</li><li>Zero Gore, 100% Cozy Studio Craft: Tactile soft polymer clay, spring-physics Bouncy Clay Tub, warm acoustic studio soundtrack, and playful animations.</li><li><strong>Playable Anywhere:</strong> Instant Web &amp; PWA play on phone, tablet, and desktop (portrait + landscape) in 29+ languages including RTL support.</li></ul>
+</div>
+<aside class="side"><h2>Where to play</h2>
+<dl class="facts"><dt>Platforms</dt><dd>Android, web browser</dd><dt>Price</dt><dd>Free</dd><dt>Levels</dt><dd>960</dd><dt>Status</dt><dd>In development</dd><dt>Made by</dt><dd>LBUtilities</dd></dl>
+<a class="btn play" href="https://thanhpikachu-design.github.io/clay-block-fit-privacy/play/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>Play in browser</a><a class="btn line" href="https://thanhpikachu-design.github.io/clay-block-fit-privacy/">Official game page</a>
+<p class="fine">This game is still being made. The links will appear here on the day it is released.</p><p class="fine"><a href="https://thanhpikachu-design.github.io/clay-block-fit-privacy/privacy/">Privacy policy of this game</a></p>
+</aside>
+</div></section>
+<section class="sec tight"><div class="wrap">
+<div class="sec-head"><h2>More puzzle games</h2></div>
+<ul class="tiles"><li class="tile"><img src="/assets/img/color-mixing-lab/icon.webp" width="68" height="68" alt="Match Paint icon" loading="lazy" decoding="async">
+<div><h3>Match Paint</h3><p>Drop 9 real pigments, stir with a palette knife &amp; match 420 shades offline!</p><p class="links"><a href="/games/color-mixing-lab/">About the game</a></p></div></li><li class="tile"><img src="/assets/img/orbihue/icon.webp" width="68" height="68" alt="OrbiHue icon" loading="lazy" decoding="async">
+<div><h3>OrbiHue</h3><p>Rotate wedges &amp; flip halves 180° to blend shades! 300 offline brain teasers.</p><p class="links"><a href="/games/orbihue/">About the game</a></p></div></li><li class="tile novn"><img src="/assets/img/sand-block-mill/icon.webp" width="68" height="68" alt="Sand Block Mill icon" loading="lazy" decoding="async">
+<div><h3>Sand Block Mill</h3><p>Slide 2D hollow block molds &amp; catch pouring colored sand! Relax No-Timer mode.</p><p class="links"><a href="/games/sand-block-mill/">About the game</a></p></div></li></ul>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div class="foot-in">
+<div><a class="brand" href="/"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="5" width="17" height="17" rx="5" fill="#fff"/><rect x="5" y="26" width="17" height="17" rx="5" fill="#fff"/><rect x="26" y="26" width="17" height="17" rx="5" fill="#ffc531"/></svg><span>LBUtilities <b>Games</b></span></a><p>LBUtilities Games is a small independent studio that makes free puzzle games for Android and the web.</p></div>
+<div><h2>Site</h2><ul>
+<li><a href="/#games">Games</a></li>
+<li><a href="/about/">About</a></li>
+<li><a href="/contact/">Contact</a></li>
+<li><a href="/privacy/">Privacy</a></li>
+<li><a href="/terms/">Terms</a></li>
+</ul></div>
+<div><h2>Contact</h2><ul>
+<li><a href="mailto:thanhnm0001@gmail.com">thanhnm0001@gmail.com</a></li>
+<li><a href="https://play.google.com/store/apps/developer?id=LBUtilities" target="_blank" rel="noopener">Google Play</a></li>
+<li><a href="https://www.youtube.com/@StudioAppVN" target="_blank" rel="noopener">YouTube</a></li>
+</ul></div>
+</div>
+<p class="legal">© 2026 LBUtilities. Google Play is a trademark of Google LLC.</p>
+</div></footer>
+</body>
+</html>
