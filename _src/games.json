@@ -10,6 +10,13 @@
   ],
   "games": [
     {
+      "slug": "orbihue", "dir": "OrbiHue", "store": "playstore",
+      "pkg": "com.thanhdesign.orbihue", "tier": "featured", "stage": "dev",
+      "site": "https://thanhpikachu-design.github.io/orbihue-privacy/",
+      "web": "https://thanhpikachu-design.github.io/orbihue-privacy/play/",
+      "levels": 300, "accent": "#eca624", "vn": "show"
+    },
+    {
       "slug": "sand-block-mill", "dir": "SandBlockMill", "store": "playstore",
       "pkg": "com.thanhdesign.sandblockmill", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/sand-block-mill-privacy/",
