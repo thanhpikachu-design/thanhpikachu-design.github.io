@@ -45,7 +45,8 @@ e = html.escape
 
 # ------------------------------------------------------------------------------------------------ Vietnam
 # Visitors in Vietnam get a notice by default. Choosing English lets them browse the catalogue without play links.
-#   games.json   "vn": "show"  on a game that is published in Vietnam: it is shown there again.
+#   games.json   "vn": "show"  on a game that is public on Google Play in Vietnam: it is shown there again, and the
+#                              games without it stay hidden. Never on a new game, see guard().
 #                "vn": "hide"  on an app that must stay away from Vietnam too (apps that use location).
 #   Default: games are hidden in Vietnam, apps are shown.
 # English pages decide in the browser (script below). Vietnamese pages are built without the hidden games.
@@ -359,6 +360,31 @@ def check_links(cfg):
         {"checked": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), "codes": codes},
         ensure_ascii=False, indent=1) + "\n")
     return codes
+
+
+def guard(cfg, drop=()):
+    """Mistakes that make games vanish from the page without any link breaking. Returns what is wrong.
+
+    Both are checked against facts, not against the wording of a commit: the last committed games.json, and whether
+    the Play page answers 200.
+    """
+    wrong = []
+    codes = read_json(SRC / "data" / "links.json", {}).get("codes", {})
+    early = [g["slug"] for g in cfg["games"] if g.get("vn") == "show" and codes.get(play_check_url(g["pkg"])) != 200]
+    if early:
+        wrong.append(f'"vn": "show" on {", ".join(early)}, not public on Google Play yet. Visitors in Vietnam would see '
+                     'only these games and every other game would look deleted. Remove "vn" from them.')
+    old = subprocess.run(["git", "-C", str(ROOT), "show", "HEAD:_src/games.json"], capture_output=True)
+    if old.returncode == 0:
+        was = json.loads(old.stdout.decode("utf-8"))
+        for kind in ("games", "apps"):
+            on_page = {g["slug"] for g in cfg[kind] if g.get("tier") != "hidden"}
+            lost = [g["slug"] for g in was[kind]
+                    if g.get("tier") != "hidden" and g["slug"] not in on_page and g["slug"] not in drop]
+            if lost:
+                wrong.append(f"{kind} on the site now but missing from games.json: {', '.join(lost)}. Add a game, never "
+                             f"replace the list. If the owner asked to take it off the page: --drop {' '.join(lost)}")
+    return wrong
 
 
 def load_games(cfg):
@@ -1011,6 +1037,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="ask which Google Play pages, game pages and web versions are live")
     ap.add_argument("--links", action="store_true", help="check every link and picture of the built pages")
     ap.add_argument("--verify", action="store_true", help="compare the live site with this folder")
+    ap.add_argument("--drop", nargs="+", default=[], metavar="SLUG", help="games the owner asked to take off the page")
     a = ap.parse_args()
     cfg = load_config()
     if a.refresh is not None:
@@ -1019,6 +1046,11 @@ def main():
     if a.check:
         say("checking which links are live")
         check_links(cfg)
+    wrong = guard(cfg, a.drop)
+    if wrong:
+        for w in wrong:
+            say(f"  [STOP] {w}")
+        sys.exit(2)
     pages, games, _ = render(cfg)
     bad = 0
     if a.links:

@@ -40,6 +40,7 @@ và chụp ảnh toàn trang để xem lại.
 ## Thêm hoặc sửa một game
 
 Sửa `_src/games.json`. Mỗi game một mục, thứ tự trong tệp là thứ tự trên trang.
+Chỉ **thêm** mục, không thay danh sách: game đang có trên trang mà biến mất khỏi tệp thì lệnh dựng dừng. Chủ máy bảo gỡ thật thì thêm `-Drop <slug>` vào `publish.ps1`.
 
 | Mục | Ý nghĩa |
 |---|---|
@@ -49,7 +50,7 @@ Sửa `_src/games.json`. Mỗi game một mục, thứ tự trong tệp là th�
 | `site`, `web` | Trang riêng và bản chơi web. Chỉ hiện khi địa chỉ trả 200 ở lần `--check` gần nhất. |
 | `playgama` | Trang game trên Playgama. Playgama đổi địa chỉ khi game vào danh mục chính thức, lúc đó sửa lại ở đây. |
 | `noVi` | `true`: ẩn tại Việt Nam và trên bản tiếng Việt, kể cả khi đặt `"vn": "show"`. Dùng cho nhóm Đỏ, như Caro Nhà Mình. |
-| `vn` | Game mặc định ẩn với khách Việt Nam. Đặt `"vn": "show"` khi game được phát hành tại Việt Nam. Tiện ích mặc định hiện, đặt `"vn": "hide"` nếu cần ẩn. |
+| `vn` | **Game mới để trống.** Game mặc định ẩn với khách Việt Nam, họ thấy thông báo và nút **Browse in English**. Chỉ cần một game ghi `"show"` là khách Việt Nam thấy đúng game đó, các game khác trông như bị xóa (đã xảy ra 02/01/2027 với ba game mới). `"show"` chỉ dành cho game đã công khai trên Google Play tại Việt Nam, lệnh dựng tự dừng nếu sai. Tiện ích mặc định hiện, đặt `"vn": "hide"` nếu cần ẩn. |
 
 **Đầu trang chủ là lưới toàn bộ game** (chủ máy yêu cầu 25/12/2026): thấy hết mọi game ngay màn đầu, bấm game nào thì trang chạy xuống đúng game đó.
 Lưới tự lấy mọi game `featured`, không phải sửa tay. Nút "Games" ở thanh trên đưa về lại lưới.

@@ -6,7 +6,7 @@
     "dir: folder in the Android App workspace, or gh:owner/repo for a game whose code is on another machine.",
     "site / web: shown only when the address answers 200 at the last --check.",
     "noVi: true hides the game on the Vietnamese pages and from the English catalogue in Vietnam (Vietnam data-law red group).",
-    "vn: visitors in Vietnam see a notice by default and can choose English to browse the catalogue without links to unavailable games. Put \"vn\": \"show\" on a game once it is published in Vietnam. Put \"vn\": \"hide\" on a game or app that must also stay out of the catalogue there."
+    "vn: visitors in Vietnam see a notice by default and can choose English to browse the catalogue without links to unavailable games. Leave \"vn\" out of every new game: with \"show\" on one game, visitors in Vietnam see only that game and all others look deleted (happened on 2 January 2027). \"show\" is only for a game already open to everyone on Google Play in Vietnam, and build.py stops on anything else. Put \"vn\": \"hide\" on a game or app that must also stay out of the catalogue there."
   ],
   "games": [
     {
@@ -14,21 +14,21 @@
       "pkg": "com.thanhdesign.clayblockfit", "tier": "featured", "stage": "dev",
       "site": "https://thanhpikachu-design.github.io/clay-block-fit-privacy/",
       "web": "https://thanhpikachu-design.github.io/clay-block-fit-privacy/play/",
-      "levels": 960, "accent": "#e8785a", "vn": "show"
+      "levels": 960, "accent": "#e8785a"
     },
     {
       "slug": "color-mixing-lab", "dir": "ColorMixingLab", "store": "playstore",
       "pkg": "com.thanhdesign.colormixinglab", "tier": "featured", "stage": "dev",
       "site": "https://thanhpikachu-design.github.io/color-mixing-lab-privacy/",
       "web": "https://thanhpikachu-design.github.io/color-mixing-lab-privacy/play/",
-      "levels": 420, "accent": "#1d9a87", "vn": "show"
+      "levels": 420, "accent": "#1d9a87"
     },
     {
       "slug": "orbihue", "dir": "OrbiHue", "store": "playstore",
       "pkg": "com.thanhdesign.orbihue", "tier": "featured", "stage": "dev",
       "site": "https://thanhpikachu-design.github.io/orbihue-privacy/",
       "web": "https://thanhpikachu-design.github.io/orbihue-privacy/play/",
-      "levels": 300, "accent": "#eca624", "vn": "show"
+      "levels": 300, "accent": "#eca624"
     },
     {
       "slug": "sand-block-mill", "dir": "SandBlockMill", "store": "playstore",

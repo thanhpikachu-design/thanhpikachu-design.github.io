@@ -2,9 +2,11 @@
 #   powershell -File StudioWebsite\_src\publish.ps1 "Update Room Sort Cat links"
 #   powershell -File StudioWebsite\_src\publish.ps1 "New cover" -Only room-sort-cat
 #   powershell -File StudioWebsite\_src\publish.ps1 "Text only" -NoRefresh
+#   powershell -File StudioWebsite\_src\publish.ps1 "Take X off" -Drop x      only when the owner asked for it
 param(
     [Parameter(Position = 0)][string]$Message = "Update studio site",
     [string[]]$Only = @(),
+    [string[]]$Drop = @(),
     [switch]$NoRefresh
 )
 $ErrorActionPreference = "Stop"
@@ -14,7 +16,9 @@ Set-Location $site
 $build = @("_src/build.py")
 if (-not $NoRefresh) { $build += "--refresh"; $build += $Only }
 $build += @("--check", "--links")
+if ($Drop) { $build += "--drop"; $build += $Drop }
 python @build
+if ($LASTEXITCODE -eq 2) { throw "Games would vanish from the page, see [STOP] above. Nothing was pushed." }
 if ($LASTEXITCODE -ne 0) { throw "A link or a picture is broken. Nothing was pushed." }
 
 git add -A
