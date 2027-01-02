@@ -25,7 +25,7 @@
     },
     {
       "slug": "orbihue", "dir": "OrbiHue", "store": "playstore",
-      "pkg": "com.thanhdesign.orbihue", "tier": "featured", "stage": "dev",
+      "pkg": "com.thanhdesign.orbihue", "tier": "featured", "stage": "closed",
       "site": "https://thanhpikachu-design.github.io/orbihue-privacy/",
       "web": "https://thanhpikachu-design.github.io/orbihue-privacy/play/",
       "levels": 300, "accent": "#eca624"
