@@ -74,5 +74,19 @@
         "A7:10:96:DC:02:24:07:B4:3A:A7:AD:D0:D1:AA:4C:FC:42:2D:6C:AB:E2:66:85:34:D4:D3:10:14:FB:A5:15:AC"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.thanhdesign.orbihue",
+      "sha256_cert_fingerprints": [
+        "4F:72:79:EC:80:AC:DD:C8:A4:D7:60:AE:B5:25:48:0F:F4:E4:87:29:92:5C:51:2E:D9:07:49:30:B4:62:FA:C3",
+        "BC:B5:B5:BA:81:07:0C:80:BC:68:7F:C5:0B:33:D8:6A:7F:B0:29:E4:99:C9:BC:38:AC:CF:8B:4A:B2:73:23:AC",
+        "68:44:68:DF:7E:B6:87:42:29:97:AD:FD:E1:CD:53:AA:02:36:DA:05:02:4C:B2:10:30:75:77:85:2F:D4:6E:03"
+      ]
+    }
   }
 ]
